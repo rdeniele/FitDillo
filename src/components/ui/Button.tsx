@@ -1,8 +1,9 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { ActivityIndicator, StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
 
 import { useStyles, useTheme } from '@/design/theme';
-import { radius, spacing, touchTarget, type Theme } from '@/design/tokens';
+import { depth, motion, radius, spacing, touchTarget, type Theme } from '@/design/tokens';
+import { HoldFill } from './Feedback';
 
 import { AppText, type TextTone } from './AppText';
 import { PressableScale } from './PressableScale';
@@ -12,6 +13,8 @@ export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger';
 export interface ButtonProps {
   label: string;
   onPress: () => void;
+  /** Optional shortcut. Short taps retain the accessible primary action. */
+  onHold?: () => void;
   variant?: ButtonVariant;
   /** Rendered before the label. Size it at 20. */
   icon?: ReactNode;
@@ -39,6 +42,7 @@ const labelTone: Record<ButtonVariant, TextTone> = {
 export function Button({
   label,
   onPress,
+  onHold,
   variant = 'secondary',
   icon,
   disabled,
@@ -51,6 +55,7 @@ export function Button({
 }: ButtonProps) {
   const styles = useStyles(createStyles);
   const { colors } = useTheme();
+  const [holding, setHolding] = useState(false);
 
   return (
     <PressableScale
@@ -59,15 +64,31 @@ export function Button({
       accessibilityState={{ disabled: disabled || loading, busy: loading }}
       disabled={disabled || loading}
       onPress={onPress}
+      delayLongPress={motion.holdMs}
+      onPressIn={onHold ? () => setHolding(true) : undefined}
+      onPressOut={onHold ? () => setHolding(false) : undefined}
+      onLongPress={onHold}
       testID={testID}
-      style={[styles.base, styles[variant], compact && styles.compact, style]}
+      style={[
+        styles.base,
+        styles[variant],
+        onHold && { overflow: 'hidden' },
+        compact && styles.compact,
+        style,
+      ]}
     >
       {loading ? (
         <ActivityIndicator color={variant === 'primary' ? colors.onHighlight : colors.accent} />
       ) : (
         <>
+          {onHold && <HoldFill pressed={holding && !disabled} />}
           {icon}
-          <AppText variant="bodyStrong" tone={labelTone[variant]} numberOfLines={1}>
+          <AppText
+            variant="bodyStrong"
+            tone={labelTone[variant]}
+            style={{ flexShrink: 1 }}
+            align="center"
+          >
             {label}
           </AppText>
         </>
@@ -79,10 +100,11 @@ export function Button({
 const createStyles = ({ colors }: Theme) =>
   StyleSheet.create({
     base: {
+      flexShrink: 1,
       minHeight: touchTarget,
       paddingHorizontal: spacing.lg,
-      paddingVertical: spacing.md,
-      borderRadius: radius.md,
+      paddingVertical: spacing.sm,
+      borderRadius: radius.lg,
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'center',
@@ -92,7 +114,12 @@ const createStyles = ({ colors }: Theme) =>
     },
     // Hugs its content when its parent does not stretch it (a row, or alignItems set).
     compact: { paddingHorizontal: spacing.md },
-    primary: { backgroundColor: colors.highlight },
+    primary: {
+      ...depth.raised,
+      backgroundColor: colors.highlight,
+      borderTopColor: 'rgba(255,255,255,0.55)',
+      borderBottomColor: 'rgba(16,61,50,0.20)',
+    },
     secondary: { backgroundColor: colors.surface, borderColor: colors.borderStrong },
     ghost: { backgroundColor: 'transparent' },
     danger: { backgroundColor: 'transparent' },

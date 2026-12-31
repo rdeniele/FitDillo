@@ -78,5 +78,5 @@ const createStyles = ({ colors }: Theme) =>
       borderBottomWidth: StyleSheet.hairlineWidth,
       borderBottomColor: colors.border,
     },
-    text: { flex: 1, gap: 2 },
+    text: { flex: 1, gap: spacing.xs },
   });

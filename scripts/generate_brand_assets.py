@@ -14,8 +14,17 @@ def svg(width, height, body):
     return f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}">{body}</svg>'
 
 
-def mark(cx, cy, width, color):
-    return f'<path transform="translate({cx} {cy}) scale({width / 100}) translate(-50 -50)" fill="{color}" d="{ART["mark"]}"/>'
+def mark(cx, cy, width, variant):
+    palette = dict(ink=PINE, gold=GOLD, cream=PAPER, green='#217459')
+    d = ART['mark']
+    if variant == 'mono':
+        holes = ' '.join(ART['cuts'])
+        body = f'<path fill="#FFFFFF" fill-rule="evenodd" d="{d} {holes}"/>'
+    else:
+        stroke = f'stroke="{PAPER}" stroke-width="6" stroke-linejoin="round"' if variant == 'reverse' else ''
+        body = f'<path {stroke} fill="{PINE}" d="{d}"/><path fill="{PINE}" d="{d}"/>'
+        body += ''.join(f'<path fill="{palette[role]}" d="{path}"/>' for role,path in ART['details'])
+    return f'<g transform="translate({cx} {cy}) scale({width / 160}) translate(-80 -80)">{body}</g>'
 
 
 def render(source, width, target, alpha=True):
@@ -34,7 +43,7 @@ def lockup(name, w, h, symbol, text_x, baseline, size, color, background=None, s
             with pdf.open(stream=drawing.convert_to_pdf(),filetype='pdf') as art:
                 page.show_pdf_page(page.rect,art,0)
         font = pdf.Font(fontfile=FONT)
-        label = 'NourishBase'
+        label = 'FitDillo'
         gap = -.035 * size
         x = text_x if text_x else (w-font.text_length(label,fontsize=size)-gap*(len(label)-1))/2
         for letter in label:
@@ -46,21 +55,53 @@ def lockup(name, w, h, symbol, text_x, baseline, size, color, background=None, s
 
 
 def main():
-    (ASSETS / 'mark.svg').write_text(svg(100,100,mark(50,50,100,PINE)),encoding='utf8')
+    (ASSETS / 'mark.svg').write_text(svg(100,100,mark(50,50,96,'primary')),encoding='utf8')
     for name, width, span, color, bg in [
-        ('icon',1024,61,GOLD,PINE),('adaptive-icon-foreground',1024,45,GOLD,None),
-        ('adaptive-icon-monochrome',1024,45,'#FFFFFF',None),('splash-icon',512,64,GOLD,None),
-        ('favicon',48,70,GOLD,PINE),('mark',1024,96,PINE,None)]:
+        ('icon',1024,77,"reverse",PINE),('adaptive-icon-foreground',1024,58,"reverse",None),
+        ('adaptive-icon-monochrome',1024,58,"mono",None),('splash-icon',512,82,"reverse",None),
+        ('favicon',48,85,"reverse",PINE),('mark',1024,96,"primary",None)]:
         back = f'<rect width="100" height="100" fill="{bg}"/>' if bg else ''
         render(svg(100,100,back+mark(50,50,span,color)),width,ASSETS/(name+'.png'),not bg)
-    lockup('logo',480,116,(56,58,91,'#217459'),118,78,56,PINE)
-    lockup('logo-reverse',480,116,(56,58,91,GOLD),118,78,56,PAPER)
+    lockup('logo',350,116,(60,58,100,'primary'),124,79,62,PINE)
+    lockup('logo-reverse',350,116,(60,58,100,'reverse'),124,79,62,PAPER,PINE)
+    lockup('logo-stacked',260,244,(130,94,166,'primary'),None,218,48,PINE)
+    (ASSETS/'mark-mono.svg').write_text(svg(160,160,mark(80,80,152,'mono').replace('#FFFFFF', '#000000')),encoding='utf8')
     hills = '<circle cx="269" cy="45" r="33" fill="'+GOLD+'"/>'
     hills += ''.join(f'<path fill="{color}" d="{path}"/>' for color,path in ART['hills'])
     (ASSETS/'terraces.svg').write_text(svg(390,200,hills),encoding='utf8')
     render(svg(390,200,hills),1170,ASSETS/'terraces.png')
-    lockup('splash-preview',390,844,(195,372,103,GOLD),None,469,35,PAPER,PINE,
+    lockup('splash-preview',390,844,(195,366,132,'reverse'),None,483,42,PAPER,PINE,
            '<g transform="translate(0 644)">'+hills+'</g>')
+    preview()
+
+
+def preview():
+    """Arrange production exports on a small brand reference sheet."""
+    with pdf.open() as doc:
+        page=doc.new_page(width=900,height=552)
+        def rgb(code):
+            return tuple(int(code[i:i+2],16)/255 for i in (1,3,5))
+        def rect(x,y,w,h,color):
+            page.draw_rect((x,y,x+w,y+h),color=None,fill=rgb(color))
+        def caption(x,y,value,color=PINE):
+            page.insert_text((x,y),value,fontname='Manrope',fontfile=FONT,fontsize=13,color=rgb(color))
+        def image(file,x,y,w,h):
+            page.insert_image((x,y,x+w,y+h),filename=str(ASSETS/file))
+        rect(0,0,900,552,PAPER)
+        rect(600,0,300,552,PINE)
+        caption(40,42,'FITDILLO     /     ACQRON')
+        image('logo.png',52,74,496,164)
+        image('splash-preview.png',600,-48,300,649)
+        rect(40,268,520,1,'#CBDBD2')
+        for x,file,title in [(40,'icon.png','App icon'),(236,'mark.png','Dillo'),(432,'adaptive-icon-monochrome.png','One color')]:
+            if x==432:
+                rect(x,304,128,128,PINE)
+            image(file,x,304,128,128)
+            caption(x,454,title)
+        for x,color in [(40,PINE),(220,'#217459'),(400,GOLD)]:
+            rect(x,488,160,30,color)
+            caption(x+12,508,color,PINE if color==GOLD else PAPER)
+        page.get_pixmap().save(str(ASSETS/'fitdillo-brand.png'))
 
 
 if __name__ == '__main__':

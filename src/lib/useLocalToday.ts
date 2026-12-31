@@ -1,27 +1,7 @@
-import { useQuery, useMutation } from '@tanstack/react-query';
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { AppState } from 'react-native';
-import { getDb } from '@/db/client';
-import { queryClient, queryKeys } from '@/lib/query';
 import { dayKey, startOfDay } from '@/lib/time';
-import { changePlan, readCalendar, type PlanChange } from './calendar';
-
-export function useCalendar(date: Date) {
-  const first = new Date(date.getFullYear(), date.getMonth(), 1);
-  return useQuery({
-    queryKey: [...queryKeys.calendar, first.getTime()],
-    queryFn: () => readCalendar(getDb(), first),
-  });
-}
-
-export function usePlanChange() {
-  return useMutation({
-    mutationFn: (change: PlanChange) => changePlan(getDb(), change),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.calendar }),
-  });
-}
-
 export function useLocalToday() {
   const [today, setToday] = useState(() => startOfDay(new Date()));
   useFocusEffect(

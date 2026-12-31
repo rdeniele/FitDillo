@@ -5,7 +5,9 @@ import * as Haptics from 'expo-haptics';
  * hardware, so every call is allowed to fail silently.
  */
 const quietly = (action: () => Promise<void>) => {
-  action().catch(() => undefined);
+  void Promise.resolve()
+    .then(action)
+    .catch(() => undefined);
 };
 
 /** A set was ticked, or something snapped into place. */
@@ -15,3 +17,6 @@ export const hapticTick = () =>
 /** Something finished: the rest timer ran out, a workout was saved. */
 export const hapticSuccess = () =>
   quietly(() => Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success));
+
+export const hapticWarning = () =>
+  quietly(() => Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning));

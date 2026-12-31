@@ -31,4 +31,11 @@ export { UserIcon } from 'phosphor-react-native/src/icons/User';
 export { WarningIcon } from 'phosphor-react-native/src/icons/Warning';
 export { XIcon } from 'phosphor-react-native/src/icons/X';
 
+export { HandPalmIcon } from 'phosphor-react-native/src/icons/HandPalm';
+export { BowlFoodIcon } from 'phosphor-react-native/src/icons/BowlFood';
+export { ForkKnifeIcon } from 'phosphor-react-native/src/icons/ForkKnife';
+export { CookieIcon } from 'phosphor-react-native/src/icons/Cookie';
+export { CoffeeIcon } from 'phosphor-react-native/src/icons/Coffee';
+export { ScalesIcon } from 'phosphor-react-native/src/icons/Scales';
+export { HandFistIcon } from 'phosphor-react-native/src/icons/HandFist';
 export type { Icon, IconProps } from 'phosphor-react-native';

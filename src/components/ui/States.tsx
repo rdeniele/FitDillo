@@ -7,12 +7,26 @@ import { spacing } from '@/design/tokens';
 
 import { AppText } from './AppText';
 import { Button } from './Button';
+import { Reveal } from './Feedback';
 
 /** The one loading presentation used across the app. */
 export function LoadingState({ label = 'Loading' }: { label?: string }) {
   const { colors } = useTheme();
   return (
     <View style={styles.centered} accessibilityRole="progressbar" accessibilityLabel={label}>
+      <View style={{ width: '100%', gap: 8 }}>
+        {[100, 68].map((w) => (
+          <View
+            key={w}
+            style={{
+              height: 12,
+              width: w === 100 ? '100%' : '68%',
+              borderRadius: 8,
+              backgroundColor: colors.surfaceMuted,
+            }}
+          />
+        ))}
+      </View>
       <ActivityIndicator color={colors.accent} />
       <AppText variant="label" tone="muted">
         {label}
@@ -53,12 +67,14 @@ export function ErrorState({
   onRetry?: () => void;
 }) {
   return (
-    <View style={styles.block} accessibilityRole="alert">
-      <AppText variant="bodyStrong" tone="danger">
-        {message}
-      </AppText>
-      {onRetry && <Button label="Try again" onPress={onRetry} compact />}
-    </View>
+    <Reveal kind="error">
+      <View style={styles.block} accessibilityRole="alert">
+        <AppText variant="bodyStrong" tone="danger">
+          {message}
+        </AppText>
+        {onRetry && <Button label="Try again" onPress={onRetry} compact />}
+      </View>
+    </Reveal>
   );
 }
 

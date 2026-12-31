@@ -132,6 +132,15 @@ await step('profile setup is optional, validates input, and saves', async () => 
   for (const item of ['Dumbbells', 'Bench', 'Pull-up bar']) await byLabel(item).click();
   await shot('03-onboarding-environment');
   await byId('onboarding-next').click();
+  for (const heading of [
+    'How would you describe your build?',
+    'Your daily activity',
+    'Your training week',
+    'Food and budget',
+  ]) {
+    await expectText(heading);
+    await byId('onboarding-next').click();
+  }
 
   await byId('today-screen').waitFor();
   await expectText('Hi, Ron');
@@ -247,18 +256,6 @@ await step('a routine can be built, saved and listed', async () => {
   await shot('07-train');
 });
 
-await step('calendar plans can be added and removed without deleting routines', async () => {
-  await byId('train-calendar').click();
-  await byId('calendar-screen').waitFor();
-  await byId('plan-routine').click();
-  await byLabel('Schedule Push day').click();
-  await byLabel('Remove Push day from this day').click();
-  await byLabel('Remove').click();
-  await byId('plan-routine').waitFor();
-  await byId('back').click();
-  await byId('routine-start-Push day').waitFor();
-});
-
 let benchSets;
 await step('a workout starts from the routine and logs sets', async () => {
   await byId('routine-start-Push day').click();
@@ -369,8 +366,12 @@ await step('Today and History reflect the finished workout', async () => {
   await byId('today-screen').waitFor();
   await expectText('1 day trained');
   await expectText('Push day');
-  await expectText('Ready to train?');
+  await expectText('Workout logged');
   await shot('12-today-after');
+  await byId('today-progress').click();
+  await byId('fitness-progress').waitFor();
+  await expectText('Last 7 days');
+  await byId('back').click();
   await tab('Workout').click();
   await byId('train-history').click();
   await byId('history-screen').waitFor();
@@ -417,6 +418,15 @@ await step('units and theme change everywhere and are remembered', async () => {
   await byId('profile-screen').waitFor();
   await expectText('2 workouts and 5 sets logged');
   await shot('15-profile');
+  await byId('profile-plan').click();
+  await byId('fitness-overview').waitFor();
+  await byLabel('My Plan').click();
+  await byId('fitness-plan').waitFor();
+  await byLabel('Progress').click();
+  await byId('fitness-progress').waitFor();
+  await byLabel('Overview').click();
+  await byId('back').click();
+  await byLabel('Units and workout settings').click();
 
   await byLabel('Pounds').click();
   await byLabel('Dark').click();

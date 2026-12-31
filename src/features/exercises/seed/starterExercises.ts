@@ -19,9 +19,9 @@ export interface SeedExercise {
 }
 
 /** Bump when the list below changes so installed apps pick up the new content. */
-export const STARTER_EXERCISES_VERSION = 2;
+export const STARTER_EXERCISES_VERSION = 3;
 
-export const STARTER_SOURCE = 'NourishBase starter set';
+export const STARTER_SOURCE = 'FitDillo starter set';
 export const STARTER_LICENSE = 'Original text by ACQRON. Not professionally reviewed.';
 
 /**
@@ -1103,5 +1103,57 @@ export const STARTER_EXERCISES: readonly SeedExercise[] = [
     how: 'Start on hands and knees with your back neutral. Reach one arm forward and the opposite leg back. Pause, return to the start and switch sides. Count each reach as one rep.',
     mistakes: 'Keep your pelvis level and avoid arching your lower back.',
     safety: 'Shorten the reach if you lose balance.',
+  },
+  {
+    id: 'standing_march',
+    name: 'Standing march',
+    tracking: 'duration',
+    discipline: 'cardio',
+    pattern: 'locomotion',
+    difficulty: 'beginner',
+    primary: ['hip_flexors'],
+    secondary: ['quads', 'abs'],
+    how: 'Stand tall with feet under your hips. Raise one knee while swinging the opposite arm forward. Set the foot down softly and alternate sides at a comfortable pace.',
+    mistakes: 'Avoid leaning backward to lift your knee higher.',
+    safety: 'Stay near a stable support if needed.',
+  },
+  {
+    id: 'bodyweight_good_morning',
+    name: 'Bodyweight good morning',
+    tracking: 'reps_only',
+    discipline: 'calisthenics',
+    pattern: 'hinge',
+    difficulty: 'beginner',
+    primary: ['hamstrings', 'glutes'],
+    secondary: ['lower_back'],
+    how: 'Stand with knees soft and hands across your chest. Push your hips back as your torso tips forward. Stop at a gentle stretch and bring your hips forward to stand.',
+    mistakes: 'Keep your spine steady instead of curling down.',
+    safety: 'Use a short range until the hinge feels familiar.',
+  },
+  {
+    id: 'standing_leg_curl',
+    name: 'Standing leg curl',
+    tracking: 'reps_only',
+    discipline: 'calisthenics',
+    pattern: 'isolation',
+    difficulty: 'beginner',
+    primary: ['hamstrings'],
+    secondary: ['calves'],
+    how: 'Face a wall and rest your hands on it. Keep your thighs aligned and bend one knee to lift that heel behind you. Lower slowly and complete equal reps on each side. Count each curl once.',
+    mistakes: 'Keep your torso upright and avoid swinging the knee forward.',
+    safety: 'Stop before the knee feels uncomfortable.',
+  },
+  {
+    id: 'high_plank',
+    name: 'High plank',
+    tracking: 'duration',
+    discipline: 'calisthenics',
+    pattern: 'core',
+    difficulty: 'beginner',
+    primary: ['abs'],
+    secondary: ['shoulders', 'triceps', 'obliques'],
+    how: 'Place your hands under your shoulders. Step both feet back and press through your hands. Keep your head, hips and heels aligned as you breathe steadily.',
+    mistakes: 'Avoid letting the hips sag or lifting the chin.',
+    safety: 'Lower your knees to finish the hold.',
   },
 ];

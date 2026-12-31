@@ -13,6 +13,7 @@ import { useReducedMotion } from 'react-native-reanimated';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { bootstrap, describeBootError } from '@/boot/bootstrap';
+import { DeviceGate } from '@/components/DeviceGate';
 import { LogoMark } from '@/components/brand/Logo';
 import { Launch } from '@/components/brand/Launch';
 import { AppText, Button, Screen } from '@/components/ui';
@@ -73,7 +74,7 @@ export default function RootLayout() {
               <Screen>
                 <LogoMark size={40} />
                 <AppText variant="title" accessibilityRole="header">
-                  NourishBase could not start
+                  FitDillo could not start
                 </AppText>
                 <AppText tone="muted">{boot.message}</AppText>
                 <Button
@@ -86,7 +87,9 @@ export default function RootLayout() {
                 />
               </Screen>
             ) : (
-              <AppStack />
+              <DeviceGate>
+                <AppStack />
+              </DeviceGate>
             )}
             {(!launched || !settled) && (
               <Launch
@@ -120,8 +123,8 @@ function AppStack() {
       screenOptions={{
         headerShown: false,
         contentStyle: { backgroundColor: colors.background },
-        // Platform transitions by default; a plain fade when motion is reduced.
-        animation: reduceMotion ? 'fade' : 'default',
+        // Platform transitions by default; no transition when motion is reduced.
+        animation: reduceMotion ? 'none' : 'default',
       }}
     />
   );

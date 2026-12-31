@@ -1,4 +1,13 @@
 import { Tabs } from 'expo-router';
+import {
+  BottomTabBar,
+  BottomTabBarHeightCallbackContext,
+  type BottomTabBarProps,
+} from 'expo-router/js-tabs';
+import { useContext } from 'react';
+import { View } from 'react-native';
+import { WorkoutMiniBar } from '@/features/workout/components/WorkoutMiniBar';
+import { ForkKnifeIcon } from 'phosphor-react-native/src/icons/ForkKnife';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BarbellIcon, HouseIcon, UserIcon, type Icon } from '@/components/ui/icons';
@@ -7,15 +16,25 @@ import { fonts } from '@/design/tokens';
 import type { TabId } from '@/features/settings/modules';
 import { useVisibleTabs } from '@/features/settings/settingsStore';
 
-/**
- * Destinations that exist today. Food and Schedule get an entry here when their modules
- * are built; until then `visibleTabs` never returns them.
- */
+/** Registered destinations. Module settings determine which tabs are visible. */
 const TABS: { id: TabId; route: string; title: string; icon: Icon }[] = [
   { id: 'today', route: 'index', title: 'Today', icon: HouseIcon },
   { id: 'train', route: 'train', title: 'Workout', icon: BarbellIcon },
+  { id: 'food', route: 'food', title: 'Nutrition', icon: ForkKnifeIcon },
   { id: 'profile', route: 'profile', title: 'Profile', icon: UserIcon },
 ];
+
+function WorkoutTabs(props: BottomTabBarProps) {
+  const reportHeight = useContext(BottomTabBarHeightCallbackContext);
+  return (
+    <View onLayout={({ nativeEvent }) => reportHeight?.(nativeEvent.layout.height)}>
+      <WorkoutMiniBar />
+      <BottomTabBarHeightCallbackContext.Provider value={undefined}>
+        <BottomTabBar {...props} />
+      </BottomTabBarHeightCallbackContext.Provider>
+    </View>
+  );
+}
 
 export default function TabsLayout() {
   const { colors } = useTheme();
@@ -24,15 +43,17 @@ export default function TabsLayout() {
 
   return (
     <Tabs
+      tabBar={(props) => <WorkoutTabs {...props} />}
       screenOptions={{
         headerShown: false,
         // Tabs are peers, so switching between them never animates.
         animation: 'none',
+        tabBarHideOnKeyboard: true,
         tabBarActiveTintColor: colors.accent,
         tabBarInactiveTintColor: colors.textMuted,
         tabBarLabelStyle: { fontFamily: fonts.bodyMedium, fontSize: 12, lineHeight: 17 },
         tabBarStyle: {
-          backgroundColor: colors.surface,
+          backgroundColor: colors.glass,
           borderTopColor: colors.border,
           height: 64 + bottom,
           paddingTop: 4,

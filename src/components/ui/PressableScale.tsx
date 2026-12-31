@@ -47,8 +47,11 @@ export function PressableScale({
         {
           opacity: disabled ? 0.45 : active ? 0.8 : 1,
           transform: [{ scale: active && !reduceMotion ? motion.pressScale : 1 }],
-          transitionProperty: ['opacity', 'transform'],
-          transitionDuration: motion.pressDurationMs,
+          transitionProperty:
+            rest.accessibilityState?.selected === undefined
+              ? ['opacity', 'transform']
+              : ['opacity', 'transform', 'backgroundColor'],
+          transitionDuration: reduceMotion ? 0 : motion.pressDurationMs,
           transitionTimingFunction: 'ease-out',
         },
       ]}

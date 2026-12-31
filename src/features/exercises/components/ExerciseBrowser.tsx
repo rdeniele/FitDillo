@@ -90,7 +90,7 @@ export function ExerciseBrowser({ onSelect, onCreate, mode = 'browse' }: Exercis
         initialNumToRender={12}
         contentContainerStyle={styles.list}
         renderItem={({ item }) => (
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
             {mode === 'pick' ? (
               <GuideButton id={item.id} iconId={item.iconId} name={item.name} />
             ) : null}

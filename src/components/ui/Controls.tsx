@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { useReducedMotion } from 'react-native-reanimated';
 import { Modal, Pressable, StyleSheet, View } from 'react-native';
 
 import { useStyles } from '@/design/theme';
@@ -56,6 +57,7 @@ export function SegmentedControl<T extends string>({
             style={[styles.segment, selected && styles.segmentSelected]}
           >
             <AppText
+              align="center"
               variant={selected ? 'labelStrong' : 'label'}
               tone={selected ? 'onAccent' : 'default'}
             >
@@ -142,8 +144,14 @@ export function ConfirmDialog({
   onCancel,
 }: ConfirmDialogProps) {
   const styles = useStyles(createStyles);
+  const reduced = useReducedMotion();
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={onCancel}>
+    <Modal
+      visible={visible}
+      transparent
+      animationType={reduced ? 'none' : 'fade'}
+      onRequestClose={onCancel}
+    >
       <Pressable style={styles.scrim} onPress={onCancel} accessibilityLabel={cancelLabel}>
         {/* Presses inside the dialog must not reach the scrim and dismiss it. */}
         <Pressable style={styles.dialog} accessibilityRole="alert" onPress={() => undefined}>
@@ -176,7 +184,7 @@ const createStyles = ({ colors }: Theme) =>
     },
     segment: {
       flex: 1,
-      minHeight: touchTarget - spacing.sm,
+      minHeight: touchTarget,
       alignItems: 'center',
       justifyContent: 'center',
       borderRadius: radius.sm,
@@ -200,5 +208,10 @@ const createStyles = ({ colors }: Theme) =>
       borderRadius: radius.lg,
       backgroundColor: colors.surface,
     },
-    dialogActions: { flexDirection: 'row', justifyContent: 'flex-end', gap: spacing.sm },
+    dialogActions: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      justifyContent: 'flex-end',
+      gap: spacing.sm,
+    },
   });

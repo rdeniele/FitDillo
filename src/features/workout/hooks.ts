@@ -1,11 +1,10 @@
 import { useInfiniteQuery, useMutation, useQuery } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
+import { AppState } from 'react-native';
 
 import { getDb } from '@/db/client';
 import { queryClient, queryKeys } from '@/lib/query';
-import { weekDays } from '@/lib/time';
 import { readMuscleLog } from './muscleActivity';
-import { readCalendarRange } from './calendar';
 
 import {
   deleteWorkout,
@@ -64,19 +63,6 @@ export function useWorkoutDetail(id: string) {
   });
 }
 
-/** Read planned and completed sessions together, including weeks spanning two months. */
-export function useWeekActivity(today: Date) {
-  const days = weekDays(today);
-  const first = days[0] ?? today;
-  const weekStart = first.getTime();
-  const weekEnd = new Date(first.getFullYear(), first.getMonth(), first.getDate() + 7).getTime();
-  const query = useQuery({
-    queryKey: queryKeys.workoutWeek(weekStart),
-    queryFn: () => readCalendarRange(getDb(), first, new Date(weekEnd)),
-  });
-  return { days, query, endTimes: query.data?.sessions.map((s) => s.endedAt) ?? [] };
-}
-
 export function useWorkoutTotals() {
   return useQuery({ queryKey: queryKeys.workoutTotals, queryFn: () => getWorkoutTotals(getDb()) });
 }
@@ -114,11 +100,20 @@ export function useNow(running: boolean, intervalMs = 1000): number {
   useEffect(() => {
     if (!running) return;
     const tick = () => setNow(Date.now());
-    const first = setTimeout(tick, 0);
-    const timer = setInterval(tick, intervalMs);
+    let timer: ReturnType<typeof setInterval> | undefined;
+    function refresh(state: string) {
+      clearInterval(timer);
+      if (state === 'active') {
+        tick();
+        timer = setInterval(tick, intervalMs);
+      }
+    }
+    const first = setTimeout(() => refresh(AppState.currentState ?? 'active'), 0);
+    const subscription = AppState.addEventListener('change', refresh);
     return () => {
       clearTimeout(first);
       clearInterval(timer);
+      subscription.remove();
     };
   }, [running, intervalMs]);
   return now;

@@ -17,7 +17,6 @@ import {
   PlusIcon,
   MagnifyingGlassIcon,
   ClockCounterClockwiseIcon,
-  CalendarDotsIcon,
   MapPinIcon,
   PlayIcon,
   PencilSimpleIcon,
@@ -45,12 +44,7 @@ export default function TrainScreen() {
         <AppText variant="display" accessibilityRole="header" style={{ flex: 1 }}>
           Workout
         </AppText>
-        <IconButton
-          icon={CalendarDotsIcon}
-          label="Workout calendar"
-          onPress={() => router.push('/calendar')}
-          testID="train-calendar"
-        />
+
         <IconButton
           icon={ClockCounterClockwiseIcon}
           label="Workout history"

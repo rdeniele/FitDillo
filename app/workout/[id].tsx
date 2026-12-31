@@ -1,3 +1,9 @@
+import { ShareCard } from '@/components/cards/ShareCard';
+import { useQuery } from '@tanstack/react-query';
+import { getDb } from '@/db/client';
+import { workoutCard, musclesFor } from '@/features/cards/stats';
+import { CountUp } from '@/components/ui/CountUp';
+
 import { useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -11,6 +17,8 @@ import {
   Screen,
   SectionHeader,
 } from '@/components/ui';
+import { LogoMark } from '@/components/brand/Logo';
+import { Reveal, Meter } from '@/components/ui/Feedback';
 import { TrophyIcon } from '@/components/ui/icons';
 import { useStyles, useTheme } from '@/design/theme';
 import { spacing, type Theme } from '@/design/tokens';
@@ -60,7 +68,11 @@ export default function WorkoutSummaryScreen() {
         {(value) =>
           value ? (
             <>
-              <Summary workout={value.workout} records={value.records} />
+              <Summary
+                justFinished={justFinished}
+                workout={value.workout}
+                records={value.records}
+              />
               {remove.isError && (
                 <ErrorState message="The workout could not be deleted. Try again." />
               )}
@@ -106,7 +118,15 @@ function Stat({ label, value }: { label: string; value: string }) {
 
 const statStyles = StyleSheet.create({ stat: { flex: 1, gap: 2 } });
 
-function Summary({ workout, records }: { workout: Workout; records: WorkoutRecord[] }) {
+function Summary({
+  workout,
+  records,
+  justFinished,
+}: {
+  justFinished: boolean;
+  workout: Workout;
+  records: WorkoutRecord[];
+}) {
   const styles = useStyles(createStyles);
   const { colors } = useTheme();
   const profile = useProfile();
@@ -114,6 +134,14 @@ function Summary({ workout, records }: { workout: Workout; records: WorkoutRecor
     () => ({ weight: profile.weightUnit, distance: profile.distanceUnit }),
     [profile.weightUnit, profile.distanceUnit],
   );
+  const [show, setShow] = useState(justFinished);
+  const muscles = useQuery({
+    queryKey: ['workouts', 'card-muscles', workout.id],
+    queryFn: () => musclesFor(getDb(), workout.id),
+    enabled: show,
+  });
+  const completed = countCompletedSets(workout);
+  const total = workout.exercises.reduce((n, e) => n + e.sets.length, 0);
   const endedAt = workout.endedAt ?? workout.startedAt;
   const volumeKg = workoutVolumeKg(workout);
   // First-time values are baselines to beat later, not records, so they are not listed.
@@ -121,24 +149,48 @@ function Summary({ workout, records }: { workout: Workout; records: WorkoutRecor
 
   return (
     <>
-      <View>
-        <AppText variant="title" accessibilityRole="header">
-          {workout.name}
-        </AppText>
-        <AppText variant="label" tone="muted">
-          {formatDay(endedAt, true)} · {formatTimeOfDay(workout.startedAt)}
-        </AppText>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
+        {justFinished && (
+          <Reveal kind="success">
+            <LogoMark size={54} reverse />
+          </Reveal>
+        )}
+        <View style={{ flex: 1 }}>
+          <AppText variant="title" accessibilityRole="header">
+            {workout.name}
+          </AppText>
+          <AppText variant="label" tone="muted">
+            {formatDay(endedAt, true)} · {formatTimeOfDay(workout.startedAt)}
+          </AppText>
+        </View>
       </View>
 
       <View style={styles.stats}>
         <Stat label="Time" value={formatDuration(elapsedMs(workout, endedAt))} />
-        <Stat label="Sets" value={String(countCompletedSets(workout))} />
+        <View style={statStyles.stat} accessible accessibilityLabel={completed + ' sets'}>
+          <CountUp value={completed} fromZero={justFinished} />
+          <AppText variant="caption" tone="muted">
+            Sets
+          </AppText>
+        </View>
         {volumeKg > 0 && <Stat label="Volume" value={formatWeight(volumeKg, units.weight)} />}
       </View>
 
+      {justFinished && total > 0 && (
+        <Meter fraction={completed / total} label={completed + ' of ' + total + ' sets complete'} />
+      )}
+      {show ? (
+        <QueryState query={muscles}>
+          {(names) => <ShareCard data={workoutCard(workout, records, units.weight, names)} />}
+        </QueryState>
+      ) : (
+        <Button label="View workout card" onPress={() => setShow(true)} />
+      )}
       {improvements.length > 0 && (
         <>
-          <SectionHeader title={improvements.length === 1 ? 'New record' : 'New records'} />
+          <Reveal kind="success" enabled={justFinished}>
+            <SectionHeader title={improvements.length === 1 ? 'New record' : 'New records'} />
+          </Reveal>
           {improvements.map((record) => (
             <View key={`${record.exerciseId}-${record.kind}`} style={styles.record}>
               <TrophyIcon size={22} weight="fill" color={colors.accent} />

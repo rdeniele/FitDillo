@@ -28,7 +28,7 @@ export function TextField({ label, error, helper, suffix, multiline, ...rest }: 
       <View
         style={[
           styles.field,
-          focused && { borderColor: colors.accent },
+          focused && { borderColor: colors.accent, backgroundColor: colors.surface },
           Boolean(error) && { borderColor: colors.danger },
         ]}
       >
@@ -80,7 +80,7 @@ const createStyles = ({ colors }: Theme) =>
       borderRadius: radius.md,
       borderWidth: 1,
       borderColor: colors.borderStrong,
-      backgroundColor: colors.surface,
+      backgroundColor: colors.surfaceMuted,
     },
     input: {
       flex: 1,

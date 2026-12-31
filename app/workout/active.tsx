@@ -1,5 +1,7 @@
 import { useRouter } from 'expo-router';
-import { useCallback, useMemo, useState } from 'react';
+import { supportsPose } from '@/features/guidance/pose';
+import { useCallback, useMemo, useRef, useState } from 'react';
+import { Meter } from '@/components/ui/Feedback';
 import { StyleSheet, View } from 'react-native';
 
 import {
@@ -22,6 +24,7 @@ import { useDefaultRestSeconds } from '@/features/settings/settingsStore';
 import { useActiveWorkoutStore } from '@/features/workout/activeWorkoutStore';
 import { ExerciseCard } from '@/features/workout/components/ExerciseCard';
 import { RestTimerBar } from '@/features/workout/components/RestTimerBar';
+import { RestAlerts } from '@/features/workout/components/RestAlerts';
 import {
   countCompletedSets,
   elapsedMs,
@@ -31,7 +34,7 @@ import {
 import { formatWeight } from '@/lib/units';
 import { useNow } from '@/features/workout/hooks';
 import type { Workout } from '@/features/workout/types';
-import { hapticSuccess } from '@/lib/haptics';
+import { hapticSuccess, hapticWarning } from '@/lib/haptics';
 import { useGoBack } from '@/lib/navigation';
 import { formatClock } from '@/lib/time';
 
@@ -69,6 +72,7 @@ export default function ActiveWorkoutScreen() {
   const [confirmDiscard, setConfirmDiscard] = useState(false);
   const [confirmFinish, setConfirmFinish] = useState(false);
   const [finishing, setFinishing] = useState(false);
+  const saving = useRef(false);
   const [nothingLogged, setNothingLogged] = useState(false);
   const [showMap, setShowMap] = useState(false);
   const toggleMap = useCallback(() => setShowMap((current) => !current), []);
@@ -78,6 +82,10 @@ export default function ActiveWorkoutScreen() {
     [profile.weightUnit, profile.distanceUnit],
   );
   const onReplace = useCallback((replaceId: string) => setPicker({ replaceId }), []);
+  const estimate = useCallback(
+    (id: string) => router.push({ pathname: '/guidance', params: { id } }),
+    [router],
+  );
 
   if (!workout) {
     return (
@@ -98,9 +106,12 @@ export default function ActiveWorkoutScreen() {
     workout.exercises.reduce((total, exercise) => total + exercise.sets.length, 0) - completedCount;
 
   const finish = async () => {
+    if (saving.current) return;
+    saving.current = true;
     setConfirmFinish(false);
     setFinishing(true);
     const result = await store.finish();
+    saving.current = false;
     setFinishing(false);
     if (result.status === 'saved') {
       hapticSuccess();
@@ -110,13 +121,16 @@ export default function ActiveWorkoutScreen() {
       });
     } else if (result.status === 'empty') {
       setNothingLogged(true);
-    }
+      hapticWarning();
+    } else hapticWarning();
   };
 
-  const requestFinish = () => {
+  const requestFinish = (held = false) => {
     setNothingLogged(false);
-    if (completedCount === 0) setNothingLogged(true);
-    else if (unfinishedCount > 0) setConfirmFinish(true);
+    if (completedCount === 0) {
+      setNothingLogged(true);
+      hapticWarning();
+    } else if (!held || unfinishedCount > 0) setConfirmFinish(true);
     else void finish();
   };
 
@@ -131,7 +145,9 @@ export default function ActiveWorkoutScreen() {
           label="Finish"
           compact
           loading={finishing}
-          onPress={requestFinish}
+          onPress={() => requestFinish()}
+          onHold={() => requestFinish(true)}
+          accessibilityHint="Tap to review or hold to finish when every set is complete"
           testID="workout-finish"
         />
       }
@@ -173,7 +189,14 @@ export default function ActiveWorkoutScreen() {
         />
       </View>
 
+      {completedCount + unfinishedCount > 0 && (
+        <Meter
+          label="Completed sets"
+          fraction={completedCount / (completedCount + unfinishedCount)}
+        />
+      )}
       {showMap && workout.exercises.length > 0 && <SessionMuscles items={workout.exercises} />}
+      <RestAlerts />
       {saveError && <ErrorState message={saveError} onRetry={() => void store.retrySave()} />}
       {nothingLogged && (
         <ErrorState message="Mark at least one set as done to finish, or discard the workout below." />
@@ -197,6 +220,7 @@ export default function ActiveWorkoutScreen() {
           isFirst={position === 0}
           isLast={position === workout.exercises.length - 1}
           onReplace={onReplace}
+          onEstimate={supportsPose ? estimate : undefined}
         />
       ))}
 
@@ -219,6 +243,7 @@ export default function ActiveWorkoutScreen() {
       <Button
         variant="danger"
         label="Discard workout"
+        disabled={finishing}
         onPress={() => setConfirmDiscard(true)}
         testID="workout-discard"
       />
@@ -237,7 +262,11 @@ export default function ActiveWorkoutScreen() {
       <ConfirmDialog
         visible={confirmFinish}
         title="Finish workout?"
-        message={`${unfinishedCount} ${unfinishedCount === 1 ? 'set is' : 'sets are'} not marked done and will not be saved.`}
+        message={
+          unfinishedCount
+            ? `${unfinishedCount} ${unfinishedCount === 1 ? 'set is' : 'sets are'} not marked done and will not be saved.`
+            : `All ${completedCount} ${completedCount === 1 ? 'set is' : 'sets are'} complete. You can also hold Finish to save directly.`
+        }
         confirmLabel="Finish"
         onCancel={() => setConfirmFinish(false)}
         onConfirm={() => void finish()}

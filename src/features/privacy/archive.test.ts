@@ -1,0 +1,22 @@
+import { openTestDatabase } from '../../../tests/support/nodeConnection';
+import { snapshot, replaceRecords } from './archive';
+import { seedReferenceData } from '@/features/exercises/exerciseRepo';
+it('restores a local archive, omits private photos by default and rolls back malformed data', async () => {
+  const db = await openTestDatabase();
+  await seedReferenceData(db);
+  await db.run("INSERT INTO checkins(day,weight,photo) VALUES ('2026-12-01',70,'private-photo')");
+  await db.run("INSERT INTO daily_events VALUES ('one','Lunch','12:00','old-id')");
+  const backup = await snapshot(db);
+  expect(backup).not.toContain('private-photo');
+  expect(await snapshot(db, true)).toContain('private-photo');
+  await replaceRecords(db);
+  expect(await db.all('SELECT * FROM checkins')).toEqual([]);
+  await replaceRecords(db, backup);
+  expect(await db.first('SELECT weight,photo FROM checkins')).toEqual({ weight: 70, photo: null });
+  expect(await db.first('SELECT notification FROM daily_events')).toEqual({ notification: null });
+  const invalid = JSON.parse(backup);
+  invalid.records.checkins[0].weight = -1;
+  await expect(replaceRecords(db, JSON.stringify(invalid))).rejects.toThrow();
+  expect(await db.first('SELECT weight FROM checkins')).toEqual({ weight: 70 });
+  await db.close();
+});

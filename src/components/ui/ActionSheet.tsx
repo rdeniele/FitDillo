@@ -1,9 +1,22 @@
-import { Modal, Pressable, ScrollView, StyleSheet } from 'react-native';
+import {
+  GestureDetector,
+  GestureHandlerRootView,
+  usePanGesture,
+} from 'react-native-gesture-handler';
+import { scheduleOnRN } from 'react-native-worklets';
+import Animated, {
+  useReducedMotion,
+  useAnimatedStyle,
+  useSharedValue,
+  withSpring,
+} from 'react-native-reanimated';
+import { Modal, View, Pressable, ScrollView, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useStyles, useTheme } from '@/design/theme';
 import { maxContentWidth, radius, spacing, touchTarget, type Theme } from '@/design/tokens';
 
+import { Reveal } from './Feedback';
 import { AppText } from './AppText';
 import type { Icon } from './icons';
 import { CheckIcon } from './icons';
@@ -36,47 +49,89 @@ export function ActionSheet({ visible, title, description, actions, onClose }: A
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
 
+  const reduced = useReducedMotion();
+  const drag = useSharedValue(0);
+  const translate = useAnimatedStyle(() => ({ transform: [{ translateY: drag.get() }] }));
+  const pan = usePanGesture({
+    onUpdate: (e) => {
+      'worklet';
+      if (!reduced) drag.set(Math.max(0, e.translationY));
+    },
+    onDeactivate: (e) => {
+      'worklet';
+      if (!e.canceled && (e.translationY > 88 || (e.velocityY > 850 && e.translationY > 16))) {
+        scheduleOnRN(onClose);
+      }
+      drag.set(reduced ? 0 : withSpring(0, { duration: 400, dampingRatio: 1 }));
+    },
+  });
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
-      <Pressable style={styles.scrim} onPress={onClose} accessibilityLabel="Close">
-        <Pressable
-          style={[styles.sheet, { paddingBottom: spacing.md + insets.bottom }]}
-          onPress={() => undefined}
+    <Modal
+      visible={visible}
+      transparent
+      animationType={reduced ? 'none' : 'fade'}
+      onRequestClose={onClose}
+    >
+      <GestureHandlerRootView style={styles.scrim}>
+        <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel="Close" />
+        <Animated.View
+          accessibilityViewIsModal
+          style={[styles.sheet, translate, { paddingBottom: spacing.md + insets.bottom }]}
         >
-          <AppText variant="label" tone="muted" style={styles.title} accessibilityRole="header">
-            {title}
-          </AppText>
-          <ScrollView bounces={false} keyboardShouldPersistTaps="handled">
-            {description && <AppText style={styles.title}>{description}</AppText>}
-            {actions.map((action) => {
-              const color = action.destructive ? colors.danger : colors.text;
-              return (
-                <PressableScale
-                  key={action.label}
-                  accessibilityLabel={action.label}
-                  accessibilityState={{ selected: action.selected }}
-                  testID={action.testID}
-                  style={styles.action}
-                  onPress={() => {
-                    onClose();
-                    action.onPress();
+          <Reveal kind="sheet">
+            <GestureDetector gesture={pan}>
+              <View style={{ minHeight: 48, gap: 8 }}>
+                <View
+                  style={{
+                    width: 40,
+                    height: 4,
+                    borderRadius: 4,
+                    alignSelf: 'center',
+                    backgroundColor: colors.borderStrong,
                   }}
+                />
+                <AppText
+                  variant="label"
+                  tone="muted"
+                  style={styles.title}
+                  accessibilityRole="header"
                 >
-                  {action.icon && <action.icon size={22} color={color} />}
-                  <AppText
-                    variant={action.selected ? 'bodyStrong' : 'body'}
-                    tone={action.destructive ? 'danger' : 'default'}
-                    style={styles.actionLabel}
+                  {title}
+                </AppText>
+              </View>
+            </GestureDetector>
+            <ScrollView bounces={false} keyboardShouldPersistTaps="handled">
+              {description && <AppText style={styles.title}>{description}</AppText>}
+              {actions.map((action) => {
+                const color = action.destructive ? colors.danger : colors.text;
+                return (
+                  <PressableScale
+                    key={action.label}
+                    accessibilityLabel={action.label}
+                    accessibilityState={{ selected: action.selected }}
+                    testID={action.testID}
+                    style={styles.action}
+                    onPress={() => {
+                      onClose();
+                      action.onPress();
+                    }}
                   >
-                    {action.label}
-                  </AppText>
-                  {action.selected && <CheckIcon size={20} weight="bold" color={colors.accent} />}
-                </PressableScale>
-              );
-            })}
-          </ScrollView>
-        </Pressable>
-      </Pressable>
+                    {action.icon && <action.icon size={22} color={color} />}
+                    <AppText
+                      variant={action.selected ? 'bodyStrong' : 'body'}
+                      tone={action.destructive ? 'danger' : 'default'}
+                      style={styles.actionLabel}
+                    >
+                      {action.label}
+                    </AppText>
+                    {action.selected && <CheckIcon size={20} weight="bold" color={colors.accent} />}
+                  </PressableScale>
+                );
+              })}
+            </ScrollView>
+          </Reveal>
+        </Animated.View>
+      </GestureHandlerRootView>
     </Modal>
   );
 }
@@ -91,9 +146,9 @@ const createStyles = ({ colors }: Theme) =>
       alignSelf: 'center',
       paddingTop: spacing.lg,
       paddingHorizontal: spacing.xl,
-      borderTopLeftRadius: radius.lg,
-      borderTopRightRadius: radius.lg,
-      backgroundColor: colors.surface,
+      borderTopLeftRadius: radius.xl,
+      borderTopRightRadius: radius.xl,
+      backgroundColor: colors.glass,
     },
     title: { paddingBottom: spacing.sm },
     action: {

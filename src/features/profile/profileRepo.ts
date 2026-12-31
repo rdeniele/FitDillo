@@ -43,10 +43,12 @@ export async function loadProfile(db: SqlExecutor): Promise<Profile> {
 }
 
 export async function saveProfile(db: Database, profile: Profile): Promise<void> {
+  return db.transaction((tx) => writeProfile(tx, profile));
+}
+export async function writeProfile(tx: SqlExecutor, profile: Profile) {
   const now = Date.now();
-  await db.transaction(async (tx) => {
-    await tx.run(
-      `INSERT INTO profile (id, name, birth_year, height_cm, weight_kg, weight_unit, length_unit,
+  await tx.run(
+    `INSERT INTO profile (id, name, birth_year, height_cm, weight_kg, weight_unit, length_unit,
          distance_unit, theme, active_environment_id, onboarded_at, created_at, updated_at)
        VALUES ('me', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
        ON CONFLICT(id) DO UPDATE SET
@@ -55,27 +57,26 @@ export async function saveProfile(db: Database, profile: Profile): Promise<void>
          length_unit = excluded.length_unit, distance_unit = excluded.distance_unit,
          theme = excluded.theme, active_environment_id = excluded.active_environment_id,
          onboarded_at = excluded.onboarded_at, updated_at = excluded.updated_at`,
-      [
-        profile.name.trim(),
-        profile.birthYear,
-        profile.heightCm,
-        profile.weightKg,
-        profile.weightUnit,
-        profile.lengthUnit,
-        profile.distanceUnit,
-        profile.theme,
-        profile.activeEnvironmentId,
-        profile.onboardedAt,
-        now,
-        now,
-      ],
-    );
-    await tx.run('DELETE FROM profile_goals');
-    await insertMany(
-      tx,
-      'profile_goals',
-      ['goal', 'position'],
-      [...new Set(profile.goals)].map((goal, position) => [goal, position]),
-    );
-  });
+    [
+      profile.name.trim(),
+      profile.birthYear,
+      profile.heightCm,
+      profile.weightKg,
+      profile.weightUnit,
+      profile.lengthUnit,
+      profile.distanceUnit,
+      profile.theme,
+      profile.activeEnvironmentId,
+      profile.onboardedAt,
+      now,
+      now,
+    ],
+  );
+  await tx.run('DELETE FROM profile_goals');
+  await insertMany(
+    tx,
+    'profile_goals',
+    ['goal', 'position'],
+    [...new Set(profile.goals)].map((goal, position) => [goal, position]),
+  );
 }

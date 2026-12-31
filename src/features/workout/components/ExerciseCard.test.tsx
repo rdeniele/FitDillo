@@ -1,3 +1,4 @@
+import { useActiveWorkoutStore } from '../activeWorkoutStore';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { createSet } from '../engine';
 import { ExerciseCard } from './ExerciseCard';
@@ -39,6 +40,19 @@ it('switches units for existing values and previous sets without modifying the l
   await fireEvent.press(screen.getByLabelText('Kilograms (kg)'));
   expect(screen.getByTestId('set-weight-example')).toHaveDisplayValue('20');
   expect(set.weightKg).toBe(20);
+  const update = jest
+    .spyOn(useActiveWorkoutStore.getState(), 'updateSet')
+    .mockImplementation(() => undefined);
+  try {
+    await fireEvent.press(screen.getByTestId('set-previous-example'));
+    expect(update).toHaveBeenCalledWith(
+      'block',
+      'example',
+      expect.objectContaining({ weightKg: 20, reps: 10 }),
+    );
+  } finally {
+    update.mockRestore();
+  }
   await fireEvent.press(screen.getByTestId('quick-note-bench'));
   expect(screen.getByTestId('exercise-note-bench')).toBeTruthy();
 });

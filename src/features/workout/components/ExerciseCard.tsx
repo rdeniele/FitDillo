@@ -50,6 +50,7 @@ export interface ExerciseCardProps {
   isLast: boolean;
   /** Asks the screen to open the exercise picker for a substitution. */
   onReplace: (workoutExerciseId: string) => void;
+  onEstimate?: (id: string) => void;
 }
 
 const describeRest = (seconds: number) => (seconds === 0 ? 'Off' : formatSeconds(seconds));
@@ -63,6 +64,7 @@ function ExerciseCardComponent({
   isFirst,
   isLast,
   onReplace,
+  onEstimate,
 }: ExerciseCardProps) {
   const styles = useStyles(createStyles);
   const { colors } = useTheme();
@@ -96,6 +98,16 @@ function ExerciseCardComponent({
   };
 
   const menuActions: SheetAction[] = [
+    ...(onEstimate &&
+    TRACKING_FIELDS[exercise.trackingType].includes('reps') &&
+    exercise.sets.some((s) => s.completedAt === null && s.reps === null)
+      ? [
+          {
+            label: 'Estimate reps from video',
+            onPress: () => onEstimate(exercise.id),
+          },
+        ]
+      : []),
     {
       label: 'Replace exercise',
       icon: ArrowsLeftRightIcon,

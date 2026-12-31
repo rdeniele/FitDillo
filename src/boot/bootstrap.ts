@@ -1,3 +1,5 @@
+import { Platform } from 'react-native';
+import { retireDailyAlerts } from './retireDailyAlerts';
 import { openAppDatabase } from '@/db/client';
 import { DatabaseTooNewError } from '@/db/migrate';
 import { seedReferenceData } from '@/features/exercises/exerciseRepo';
@@ -24,12 +26,17 @@ export async function bootstrap(): Promise<void> {
   useProfileStore.setState({ profile });
   useSettingsStore.setState({ settings });
   await useActiveWorkoutStore.getState().hydrate(activeWorkout);
+  if (Platform.OS !== 'web')
+    void retireDailyAlerts(db, async (id) => {
+      const api = await import('expo-notifications');
+      await api.cancelScheduledNotificationAsync(id);
+    }).catch(() => undefined);
 }
 
 /** A message a person can act on. Details stay out of it: they may include personal data. */
 export function describeBootError(error: unknown): string {
   if (error instanceof DatabaseTooNewError) {
-    return 'Your data was saved by a newer version of NourishBase. Update the app to open it.';
+    return 'Your data was saved by a newer version of FitDillo. Update the app to open it.';
   }
-  return 'NourishBase could not open your data. Check that the device has free storage, then try again.';
+  return 'FitDillo could not open your data. Check that the device has free storage, then try again.';
 }

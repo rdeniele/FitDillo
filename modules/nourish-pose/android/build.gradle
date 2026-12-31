@@ -1,0 +1,15 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+group = 'com.acqron.pose'
+version = '1.0.0'
+
+android {
+  namespace "com.acqron.pose"
+  androidResources { noCompress += "task" }
+}
+
+dependencies {
+  implementation 'com.google.mediapipe:tasks-vision:0.10.21'
+}

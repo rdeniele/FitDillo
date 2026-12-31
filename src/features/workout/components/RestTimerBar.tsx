@@ -2,8 +2,9 @@ import { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { AppText, Button } from '@/components/ui';
+import { Meter } from '@/components/ui/Feedback';
 import { useStyles } from '@/design/theme';
-import { radius, spacing, type Theme } from '@/design/tokens';
+import { spacing, type Theme } from '@/design/tokens';
 import { hapticSuccess } from '@/lib/haptics';
 import { formatClock } from '@/lib/time';
 
@@ -13,15 +14,14 @@ import { useNow } from '../hooks';
 /**
  * Counts down the rest between sets. Shown only while resting. It is driven by an end
  * timestamp rather than a running counter, so it stays correct if the app is closed or
- * the phone sleeps. It does not alert while the app is in the background yet
- * (see docs/KNOWN_ISSUES.md).
+ * the phone sleeps. RestAlerts manages optional background notifications.
  */
 export function RestTimerBar() {
   const styles = useStyles(createStyles);
   const restEndsAt = useActiveWorkoutStore((state) => state.workout?.restEndsAt ?? null);
   const restTotalS = useActiveWorkoutStore((state) => state.workout?.restTotalS ?? null);
   const resting = restEndsAt !== null;
-  const now = useNow(resting, 250);
+  const now = useNow(resting, 1000);
   const remainingMs = resting ? Math.max(0, restEndsAt - now) : 0;
   const finished = resting && remainingMs === 0;
 
@@ -37,10 +37,7 @@ export function RestTimerBar() {
 
   return (
     <View style={styles.bar} testID="rest-timer">
-      <View style={styles.track}>
-        {/* Out of flow and childless, so animating its width re-lays-out nothing else. */}
-        <View style={[styles.fill, { width: `${progress * 100}%` }]} />
-      </View>
+      <Meter label="Rest remaining" duration={900} fraction={progress} />
       <View style={styles.row}>
         <View style={styles.readout}>
           <AppText variant="caption" tone="muted">
@@ -63,23 +60,9 @@ export function RestTimerBar() {
   );
 }
 
-const createStyles = ({ colors }: Theme) =>
+const createStyles = (_theme: Theme) =>
   StyleSheet.create({
     bar: { gap: spacing.sm },
-    track: {
-      height: 4,
-      borderRadius: radius.full,
-      backgroundColor: colors.surfaceMuted,
-      overflow: 'hidden',
-    },
-    fill: {
-      position: 'absolute',
-      left: 0,
-      top: 0,
-      bottom: 0,
-      borderRadius: radius.full,
-      backgroundColor: colors.accent,
-    },
-    row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-    readout: { flex: 1 },
+    row: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: spacing.sm },
+    readout: { flexGrow: 1 },
   });

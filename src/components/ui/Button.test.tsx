@@ -4,9 +4,27 @@ import { ThemeProvider } from '@/design/theme';
 import { darkTheme, lightTheme } from '@/design/tokens';
 
 import { Button } from './Button';
+import { Meter } from './Feedback';
 import { Chip } from './Chip';
 
 describe('Button', () => {
+  it('keeps review, cancellation and a completed hold separate', async () => {
+    const tap = jest.fn(),
+      hold = jest.fn();
+    await render(<Button label="Finish" onPress={tap} onHold={hold} />);
+    const button = screen.getByRole('button', { name: 'Finish' });
+    await fireEvent(button, 'pressIn', {});
+    await fireEvent(button, 'pressOut', {});
+    expect(hold).not.toHaveBeenCalled();
+    expect(tap).not.toHaveBeenCalled();
+    await fireEvent.press(button);
+    expect(tap).toHaveBeenCalledTimes(1);
+    expect(hold).not.toHaveBeenCalled();
+    await fireEvent(button, 'longPress', {});
+    expect(hold).toHaveBeenCalledTimes(1);
+    expect(tap).toHaveBeenCalledTimes(1);
+  });
+
   it('is announced by its label and runs its action when pressed', async () => {
     const onPress = jest.fn();
     await render(<Button label="Start workout" onPress={onPress} variant="primary" />);
@@ -54,6 +72,17 @@ describe('Button', () => {
   });
 });
 
+it.each([
+  [1.4, 100],
+  [-1, 0],
+  [NaN, 0],
+  [0.425, 43],
+])('bounds progress for %s', async (fraction, now) => {
+  await render(<Meter label="Protein" fraction={fraction} />);
+  expect(screen.getByRole('progressbar', { name: 'Protein' }).props.accessibilityValue.now).toBe(
+    now,
+  );
+});
 describe('Chip', () => {
   it('reports whether it is selected, not only by color', async () => {
     const onPress = jest.fn();

@@ -70,7 +70,7 @@ function createExercise(exercise: ExerciseRef, sets: WorkoutSet[]): WorkoutExerc
 /** Starts a workout, optionally laid out from a routine. Nothing is pre-completed. */
 export function createWorkout(input: {
   name: string;
-  routine?: Routine | null;
+  routine?: (Omit<Routine, 'id'> & { id: string | null }) | null;
   environmentId: string | null;
   now: number;
 }): Workout {

@@ -216,7 +216,7 @@ function ExerciseDetails({ exercise }: { exercise: Exercise }) {
           <AppText variant="caption" tone="muted">
             {exercise.isCustom
               ? 'Your own exercise. Only you can see it.'
-              : `${exercise.source}. ${
+              : `${exercise.source === 'NourishBase starter set' ? 'FitDillo starter set' : exercise.source}. ${
                   exercise.isReviewed
                     ? 'Reviewed by a qualified professional.'
                     : 'General guidance that has not been reviewed by a qualified professional. Stop if something hurts.'

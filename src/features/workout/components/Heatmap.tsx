@@ -38,7 +38,7 @@ export function Heatmap({ rows, now }: { rows: MuscleLog[]; now: number }) {
       />
       {selected ? (
         <View
-          style={{ backgroundColor: colors.surface, borderRadius: 16, padding: 14, gap: 8 }}
+          style={{ backgroundColor: colors.surface, borderRadius: 16, padding: 16, gap: 8 }}
           accessibilityLiveRegion="polite"
         >
           <AppText variant="bodyStrong">
@@ -75,7 +75,7 @@ export function Heatmap({ rows, now }: { rows: MuscleLog[]; now: number }) {
                 {labels[band]}
               </AppText>
             </View>
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
               {items.map(({ muscle }) => (
                 <Chip
                   key={muscle}

@@ -1,4 +1,13 @@
 # Local database
+
+007 stores custom foods and recipe snapshots in food_library. Barcode lookup is local. 008 adds daily_events, challenges and milestones. 009 adds one check-in per calendar day with optional measurements and a bounded JPEG. Opt-in preferences, meal cutoff, targets and personal color examples use app_settings.
+
+Native backup files contain an Expo Crypto AES-GCM sealed JSON snapshot with a separate random recovery key. The transfer limit is 32 MiB. Migration 010 allows date-only check-ins and copies all prior rows. Schema 10 also accepts version 9 archives because the columns are unchanged. Restore replaces all rows in a transaction using an explicit table list and schema-derived column names. Native reminder IDs are discarded. The device lock preference stays local. Excluding photos retains the date and any measurements. Update the backup table list and tests with each migration.
+
+Migration 006 adds food_log with an index on local day. Each JSON snapshot stores the meal, grams, source and per-100-g nutrient values so catalog changes leave past totals intact. Hiding the tab only changes module.nutrition.
+
+The bundled staples in src/features/nutrition/staples.json use [USDA FoodData Central SR Legacy, April 2018](https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_csv_2018-04.zip). Each record includes the FDC identifier and USDA description. Recipe estimates use the listed ingredient weights and assume no cooking loss.
+
 nourishbase.db uses SQLite foreign keys and native WAL. The client serializes operations to prevent interleaved writes. Each ordered migration advances PRAGMA user_version in its transaction. A newer schema blocks opening. Never reset data on startup failure.
 
 Migration 001 groups 17 tables.

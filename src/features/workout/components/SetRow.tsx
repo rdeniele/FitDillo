@@ -8,7 +8,9 @@ import { radius, spacing, touchTarget, type Theme } from '@/design/tokens';
 import { TRACKING_FIELDS, type SetField } from '@/features/exercises/catalog';
 import type { TrackingType } from '@/features/exercises/types';
 import { SET_TYPE_LABELS, SET_TYPE_MARKS } from '@/features/routines/types';
-import { hapticTick } from '@/lib/haptics';
+import { hapticTick, hapticWarning } from '@/lib/haptics';
+import { Reveal } from '@/components/ui/Feedback';
+import Animated, { useReducedMotion } from 'react-native-reanimated';
 import { formatSeconds, parseSeconds } from '@/lib/time';
 import {
   formatNumber,
@@ -59,6 +61,7 @@ function SetRowComponent({
   const missingValues = attemptedEmpty && !isSetLoggable(trackingType, set);
 
   const done = set.completedAt !== null;
+  const reduced = useReducedMotion();
   const mark = set.setType === 'normal' ? String(number) : SET_TYPE_MARKS[set.setType];
   const setName = set.setType === 'normal' ? `set ${number}` : SET_TYPE_LABELS[set.setType];
   const previousText = previous ? formatSet(trackingType, previous, units) : '';
@@ -76,6 +79,7 @@ function SetRowComponent({
     setMissingValues(!accepted);
     // Fired with the visual change, and only when a set was actually completed.
     if (accepted && !done) hapticTick();
+    if (!accepted && !attemptedEmpty) hapticWarning();
   };
 
   const fields: Record<SetField, () => ReactElement> = {
@@ -169,16 +173,35 @@ function SetRowComponent({
           </AppText>
         </PressableScale>
 
-        <AppText
-          variant="label"
-          tone="muted"
-          tabular
-          numberOfLines={2}
-          style={styles.previous}
-          accessibilityLabel={previousText ? `Last time: ${previousText}` : 'No previous set'}
+        <PressableScale
+          testID={'set-previous-' + set.id}
+          disabled={!previous || done}
+          accessibilityLabel={
+            previousText
+              ? (done ? 'Last time: ' : 'Fill blank fields from last time: ') + previousText
+              : 'No previous set'
+          }
+          style={[styles.previous, { minHeight: touchTarget, justifyContent: 'center' }]}
+          onPress={() => {
+            if (!previous || done) return;
+            change({
+              weightKg: set.weightKg ?? previous.weightKg,
+              reps: set.reps ?? previous.reps,
+              durationS: set.durationS ?? previous.durationS,
+              distanceM: set.distanceM ?? previous.distanceM,
+            });
+            hapticTick();
+          }}
         >
-          {previousText || '–'}
-        </AppText>
+          <AppText
+            variant="label"
+            tone={previous && !done ? 'accent' : 'muted'}
+            tabular
+            numberOfLines={2}
+          >
+            {previousText || '–'}
+          </AppText>
+        </PressableScale>
 
         {TRACKING_FIELDS[trackingType].map((field) => fields[field]())}
 
@@ -190,13 +213,24 @@ function SetRowComponent({
           style={[styles.check, done && styles.checkDone]}
           testID={`set-done-${set.id}`}
         >
-          <CheckIcon size={22} weight="bold" color={done ? colors.onAccent : colors.textMuted} />
+          <Animated.View
+            style={{
+              transform: [{ scale: done || reduced ? 1 : 0.8 }],
+              transitionProperty: 'transform',
+              transitionDuration: reduced ? 0 : 120,
+              transitionTimingFunction: 'ease-out',
+            }}
+          >
+            <CheckIcon size={22} weight="bold" color={done ? colors.onAccent : colors.textMuted} />
+          </Animated.View>
         </PressableScale>
       </View>
       {missingValues && (
-        <AppText variant="caption" tone="danger" accessibilityLiveRegion="polite">
-          Fill in this set before marking it done.
-        </AppText>
+        <Reveal kind="error">
+          <AppText variant="caption" tone="danger" accessibilityLiveRegion="polite">
+            Fill in this set before marking it done.
+          </AppText>
+        </Reveal>
       )}
     </View>
   );

@@ -1,15 +1,9 @@
 import { SETTING_KEYS } from './settingsRepo';
 
-export const MODULE_IDS = [
-  'workouts',
-  'nutrition',
-  'schedule',
-  'challenges',
-  'recommendations',
-] as const;
+export const MODULE_IDS = ['workouts', 'nutrition', 'recommendations'] as const;
 export type ModuleId = (typeof MODULE_IDS)[number];
 
-export type TabId = 'today' | 'train' | 'food' | 'schedule' | 'profile';
+export type TabId = 'today' | 'train' | 'food' | 'profile';
 
 export interface ModuleDefinition {
   id: ModuleId;
@@ -35,29 +29,16 @@ export const MODULES: Record<ModuleId, ModuleDefinition> = {
   },
   nutrition: {
     id: 'nutrition',
-    label: 'Nutrition tracking',
+    label: 'Nutrition Tracker',
     foundational: false,
-    available: false,
+    available: true,
     tab: 'food',
-  },
-  schedule: {
-    id: 'schedule',
-    label: 'Scheduling',
-    foundational: false,
-    available: false,
-    tab: 'schedule',
-  },
-  challenges: {
-    id: 'challenges',
-    label: 'Transformation challenges',
-    foundational: false,
-    available: false,
   },
   recommendations: {
     id: 'recommendations',
     label: 'Personalized recommendations',
     foundational: false,
-    available: false,
+    available: true,
   },
 };
 
@@ -69,11 +50,12 @@ export function enabledModules(settings: Readonly<Record<string, string>>): Modu
   return MODULE_IDS.filter((id) => {
     const module = MODULES[id];
     if (!module.available) return false;
+    if (id === 'nutrition') return settings[SETTING_KEYS.module(id)] === 'on';
     return module.foundational || settings[SETTING_KEYS.module(id)] !== 'off';
   });
 }
 
-const TAB_ORDER: readonly TabId[] = ['today', 'train', 'food', 'schedule', 'profile'];
+const TAB_ORDER: readonly TabId[] = ['today', 'train', 'food', 'profile'];
 
 /** Primary destinations for the enabled modules. Today and Profile are always present. */
 export function visibleTabs(enabled: readonly ModuleId[]): TabId[] {

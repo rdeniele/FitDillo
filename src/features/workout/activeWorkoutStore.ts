@@ -37,7 +37,7 @@ interface ActiveWorkoutState {
   hydrate: (workout: Workout | null) => Promise<void>;
   start: (input: {
     name: string;
-    routine?: Routine | null;
+    routine?: (Omit<Routine, 'id'> & { id: string | null }) | null;
     environmentId: string | null;
   }) => Promise<boolean>;
   addExercise: (exercise: ExerciseRef) => void;
@@ -69,12 +69,6 @@ interface ActiveWorkoutState {
 }
 
 const SAVE_ERROR = 'Your last change could not be saved. Check that the device has free storage.';
-const TYPING_SAVE_DELAY_MS = 300;
-
-/** Sets with typed-but-unsaved values, and the timers that will save them. */
-const pendingSetSaves = new Map<string, ReturnType<typeof setTimeout>>();
-let pendingMetaSave: ReturnType<typeof setTimeout> | null = null;
-
 function findSet(workout: Workout | null, setId: string): WorkoutSet | undefined {
   return workout?.exercises.flatMap((exercise) => exercise.sets).find((set) => set.id === setId);
 }
@@ -84,15 +78,21 @@ function findExercise(workout: Workout | null, id: string): WorkoutExercise | un
 }
 
 export const useActiveWorkoutStore = create<ActiveWorkoutState>((set, get) => {
+  // SQLite queues writes in order. Submit edits immediately to minimize the window
+  // where an OS kill could lose unsaved values. flush waits for in-flight writes.
+  const pending = new Set<Promise<void>>();
   /** Runs a write in the background and surfaces failure without blocking the lifter. */
   function persist(write: (db: Database) => Promise<void>, fullSnapshot = false): Promise<void> {
-    return write(getDb()).then(
+    const operation = write(getDb()).then(
       () => {
         // A successful timer update cannot repair an earlier failed set write.
         if (fullSnapshot && get().saveError) set({ saveError: null });
       },
       () => set({ saveError: SAVE_ERROR }),
     );
+    pending.add(operation);
+    void operation.then(() => pending.delete(operation));
+    return operation;
   }
 
   /** Applies a structural change and rewrites the stored workout to match. */
@@ -105,27 +105,26 @@ export const useActiveWorkoutStore = create<ActiveWorkoutState>((set, get) => {
     void persist((db) => saveActiveWorkout(db, next), true);
   }
 
-  function changeMeta(change: (workout: Workout) => Workout, delayMs = 0): void {
+  function changeMeta(change: (workout: Workout) => Workout): void {
     const current = get().workout;
     if (!current) return;
     const next = change(current);
     set({ workout: next });
-    if (pendingMetaSave) clearTimeout(pendingMetaSave);
-    const save = () => {
-      pendingMetaSave = null;
-      const latest = get().workout;
-      if (latest) void persist((db) => saveWorkoutMeta(db, latest));
-    };
-    if (delayMs > 0) pendingMetaSave = setTimeout(save, delayMs);
-    else save();
+    void persist((db) => saveWorkoutMeta(db, next));
   }
 
-  function saveSetNow(setId: string): Promise<void> {
-    const timer = pendingSetSaves.get(setId);
-    if (timer) clearTimeout(timer);
-    pendingSetSaves.delete(setId);
-    const latest = findSet(get().workout, setId);
-    return latest ? persist((db) => saveSet(db, latest)) : Promise.resolve();
+  function saveSetNow(setId: string, includeRest = false) {
+    const workout = get().workout;
+    const latest = findSet(workout, setId);
+    if (!workout || !latest) return;
+    if (includeRest) {
+      void persist((db) =>
+        db.transaction(async (tx) => {
+          await saveSet(tx, latest);
+          await saveWorkoutMeta(tx, workout);
+        }),
+      );
+    } else void persist((db) => saveSet(db, latest));
   }
 
   function changeExercise(
@@ -195,12 +194,7 @@ export const useActiveWorkoutStore = create<ActiveWorkoutState>((set, get) => {
     setExerciseNotes: (id, notes) => changeExercise(id, { notes }),
 
     addSet: (id) => changeStructure((workout) => engine.addSet(workout, id)),
-    removeSet: (id, setId) => {
-      const timer = pendingSetSaves.get(setId);
-      if (timer) clearTimeout(timer);
-      pendingSetSaves.delete(setId);
-      changeStructure((workout) => engine.removeSet(workout, id, setId));
-    },
+    removeSet: (id, setId) => changeStructure((workout) => engine.removeSet(workout, id, setId)),
 
     fillTarget: (block, setId, { weightKg, reps }) => {
       const current = get().workout;
@@ -225,20 +219,14 @@ export const useActiveWorkoutStore = create<ActiveWorkoutState>((set, get) => {
         if (weightKg === null || !Number.isFinite(weightKg) || weightKg < 0) return false;
       } else if (block.trackingType !== 'reps_only' || weightKg !== null) return false;
       set({ workout: engine.updateSet(current, block.id, setId, { weightKg, reps }) });
-      void saveSetNow(setId);
+      saveSetNow(setId);
       return true;
     },
     updateSet: (id, setId, patch) => {
       const current = get().workout;
       if (!current) return;
       set({ workout: engine.updateSet(current, id, setId, patch) });
-      // Typing saves shortly after the last keystroke rather than on every one.
-      const timer = pendingSetSaves.get(setId);
-      if (timer) clearTimeout(timer);
-      pendingSetSaves.set(
-        setId,
-        setTimeout(() => void saveSetNow(setId), TYPING_SAVE_DELAY_MS),
-      );
+      saveSetNow(setId);
     },
 
     toggleSet: (id, setId, restSeconds) => {
@@ -259,8 +247,7 @@ export const useActiveWorkoutStore = create<ActiveWorkoutState>((set, get) => {
         ? engine.startRest(result.workout, restSeconds, now)
         : result.workout;
       set({ workout: next });
-      void saveSetNow(setId);
-      if (result.completed) void persist((db) => saveWorkoutMeta(db, next));
+      saveSetNow(setId, result.completed);
       return true;
     },
 
@@ -268,17 +255,10 @@ export const useActiveWorkoutStore = create<ActiveWorkoutState>((set, get) => {
     resume: () => changeMeta((workout) => engine.resumeWorkout(workout, Date.now())),
     adjustRest: (delta) => changeMeta((workout) => engine.adjustRest(workout, delta, Date.now())),
     skipRest: () => changeMeta(engine.clearRest),
-    setNotes: (notes) => changeMeta((workout) => ({ ...workout, notes }), TYPING_SAVE_DELAY_MS),
+    setNotes: (notes) => changeMeta((workout) => ({ ...workout, notes })),
 
     flush: async () => {
-      const saves = [...pendingSetSaves.keys()].map(saveSetNow);
-      if (pendingMetaSave) {
-        clearTimeout(pendingMetaSave);
-        pendingMetaSave = null;
-        const latest = get().workout;
-        if (latest) saves.push(persist((db) => saveWorkoutMeta(db, latest)));
-      }
-      await Promise.all(saves);
+      await Promise.all(pending);
     },
 
     retrySave: async () => {
@@ -292,8 +272,8 @@ export const useActiveWorkoutStore = create<ActiveWorkoutState>((set, get) => {
       const finished = engine.finishWorkout(current, Date.now());
       if (!finished) return { status: 'empty' };
 
-      await get().flush();
       try {
+        await get().flush();
         const records = await completeWorkout(getDb(), finished);
         set({ workout: null, previous: {}, saveError: null });
         // History, "last used" on exercises, and the week strip all changed.

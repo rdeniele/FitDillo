@@ -56,12 +56,12 @@ export function Launch({ ready, fontsReady, onComplete, onLayout }: Props) {
       style={[styles.launch, { opacity: fade }]}
       onLayout={onLayout}
       accessible
-      accessibilityLabel="Opening NourishBase"
+      accessibilityLabel="Opening FitDillo"
       accessibilityRole="progressbar"
       testID="launch-screen"
     >
-      <Animated.View style={{ transform: [{ translateY: shift(0, -50 * size) }] }}>
-        <LogoMark size={103 * size} color={brand.mango} />
+      <Animated.View style={{ transform: [{ translateY: shift(0, -56 * size) }] }}>
+        <LogoMark size={138 * size} reverse />
       </Animated.View>
       {fontsReady && (
         <Animated.Text
@@ -69,17 +69,17 @@ export function Launch({ ready, fontsReady, onComplete, onLayout }: Props) {
           style={{
             position: 'absolute',
             top: '50%',
-            marginTop: 10 * size,
+            marginTop: 16 * size,
             fontFamily: fonts.display,
-            fontSize: 35 * size,
-            lineHeight: 44 * size,
-            letterSpacing: -1.225 * size,
+            fontSize: 42 * size,
+            lineHeight: 54 * size,
+            letterSpacing: -1.47 * size,
             color: '#F7F8F4',
             opacity: shift(0, 1),
             transform: [{ translateY: shift(10, 0) }],
           }}
         >
-          NourishBase
+          FitDillo
         </Animated.Text>
       )}
       <View style={{ position: 'absolute', width, bottom: 0, height: 200 * scene }}>

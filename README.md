@@ -1,5 +1,7 @@
-# NourishBase
-A personal, offline-first training log by ACQRON. Android is the primary target. Current scope and remaining checks are in [the task list](docs/TASKS.md).
+# FitDillo
+FitDillo is an offline-first fitness app for planning workouts, tracking nutrition and hydration, and visualizing progress with charts and shareable summaries.
+
+Developed by ACQRON with Expo and React Native. Android is the primary target. Current scope and remaining checks are in [the task list](docs/TASKS.md).
 
 ## Source checks
 Use Node 24 and npm ci with the lockfile. Run these separately for lighter resource use.
@@ -20,6 +22,8 @@ Regenerate native projects for SDK 58 and check its Java and Android SDK require
 For browser QA use npm run start -- --localhost --port 8090 --max-workers 1 and run node tests/e2e/web-smoke.mjs in a second terminal. Set SMOKE_CHROMIUM to a local Chrome executable if needed. SQLite on web requires cross-origin isolation, provided by metro.config.js.
 
 ## First session
-Select Start workout on Today or create a routine under Workout. Complete sets with the check button, adjust or skip rest, then finish. Past sessions appear under Today → History. Open Workout → Exercises to browse 81 starter movements. Each includes an illustration, a short video loop and written guidance. The guides have not been professionally reviewed.
+Select Start workout on Today or create a routine under Workout. Complete sets with the check button, adjust or skip rest, then finish. Past sessions appear under Today → History. Open Workout → Exercises to browse movements with illustrated instructions and optional video references. The guides have not been professionally reviewed.
+
+Open My fitness plan → My Plan to find exercises and add them to routines. Progress shows training and nutrition trends. Check-ins and completed workouts can be shared as images, with or without a photo.
 
 Development only, first-time setup offers a demo home gym. On a blank new routine select a demo split day, edit and save. No sample workout is logged automatically.

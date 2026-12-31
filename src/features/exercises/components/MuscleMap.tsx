@@ -44,7 +44,7 @@ export function MuscleMap({
       {[primary, secondary].map(
         (list, i) =>
           list.length > 0 && (
-            <View key={i} style={{ gap: 6 }}>
+            <View key={i} style={{ gap: 8 }}>
               <View style={{ flexDirection: 'row', gap: 7, alignItems: 'center' }}>
                 <View
                   style={{
@@ -56,7 +56,7 @@ export function MuscleMap({
                 />
                 <AppText variant="labelStrong">{i ? 'Also works' : 'Main muscles'}</AppText>
               </View>
-              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
                 {list.map((id) => (
                   <Chip
                     key={id}

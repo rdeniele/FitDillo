@@ -1,5 +1,5 @@
 /**
- * NourishBase design tokens. The reasoning behind each choice lives in
+ * FitDillo design tokens. The reasoning behind each choice lives in
  * docs/DESIGN_SYSTEM.md. Contrast between text pairs is enforced by tokens.test.ts.
  */
 
@@ -35,6 +35,8 @@ export interface ThemeColors {
   onHighlight: string;
   danger: string;
   scrim: string;
+  glass: string;
+  glint: string;
 }
 
 export interface Theme {
@@ -45,6 +47,8 @@ export interface Theme {
 export const lightTheme: Theme = {
   name: 'light',
   colors: {
+    glass: 'rgba(255,255,255,0.94)',
+    glint: 'rgba(255,255,255,0.82)',
     background: '#F7F8F4',
     surface: '#FFFFFF',
     surfaceMuted: '#ECEFE8',
@@ -67,6 +71,8 @@ export const lightTheme: Theme = {
 export const darkTheme: Theme = {
   name: 'dark',
   colors: {
+    glass: 'rgba(23,38,31,0.96)',
+    glint: 'rgba(255,255,255,0.12)',
     background: '#0E1A16',
     surface: '#17261F',
     surfaceMuted: '#21342B',
@@ -89,7 +95,25 @@ export const darkTheme: Theme = {
 export const spacing = { xs: 4, sm: 8, md: 12, lg: 16, xl: 20, xxl: 24, xxxl: 32 } as const;
 
 /** One shape repeated everywhere: a modestly rounded rectangle. Circles mean "done". */
-export const radius = { sm: 8, md: 12, lg: 16, full: 999 } as const;
+export const radius = { sm: 8, md: 12, lg: 16, xl: 24, full: 999 } as const;
+
+/** Static shadows. Keep scrolling rows flat and reserve depth for raised surfaces. */
+export const depth = {
+  raised: {
+    shadowColor: '#06261D',
+    shadowOffset: { width: 0, height: 4 },
+    shadowRadius: 8,
+    shadowOpacity: 0.09,
+    elevation: 2,
+  },
+  floating: {
+    shadowColor: '#031B14',
+    shadowOffset: { width: 0, height: 8 },
+    shadowRadius: 16,
+    shadowOpacity: 0.16,
+    elevation: 6,
+  },
+} as const;
 
 /** Minimum touch target (Android 48dp, above the iOS 44pt minimum). */
 export const touchTarget = 48;
@@ -110,16 +134,16 @@ export const fonts = {
  * Body stays at 16 with 1.5 leading; captions are fine print and never carry key content.
  */
 export const typeScale = {
-  display: { fontFamily: fonts.display, fontSize: 32, lineHeight: 38, letterSpacing: -0.9 },
-  title: { fontFamily: fonts.display, fontSize: 25, lineHeight: 31, letterSpacing: -0.6 },
-  heading: { fontFamily: fonts.heading, fontSize: 19, lineHeight: 25, letterSpacing: -0.3 },
+  display: { fontFamily: fonts.display, fontSize: 32, lineHeight: 40, letterSpacing: -0.9 },
+  title: { fontFamily: fonts.display, fontSize: 25, lineHeight: 32, letterSpacing: -0.6 },
+  heading: { fontFamily: fonts.heading, fontSize: 19, lineHeight: 28, letterSpacing: -0.3 },
   body: { fontFamily: fonts.body, fontSize: 16, lineHeight: 24, letterSpacing: 0 },
   bodyStrong: { fontFamily: fonts.bodyStrong, fontSize: 16, lineHeight: 24, letterSpacing: 0 },
   label: { fontFamily: fonts.bodyMedium, fontSize: 14, lineHeight: 20, letterSpacing: 0 },
   labelStrong: { fontFamily: fonts.bodyStrong, fontSize: 14, lineHeight: 20, letterSpacing: 0 },
-  caption: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, letterSpacing: 0 },
+  caption: { fontFamily: fonts.body, fontSize: 13, lineHeight: 20, letterSpacing: 0 },
   /** Timers and large readouts. */
-  numeric: { fontFamily: fonts.display, fontSize: 40, lineHeight: 46, letterSpacing: -1 },
+  numeric: { fontFamily: fonts.display, fontSize: 40, lineHeight: 48, letterSpacing: -1 },
 } as const;
 
 export type TextVariant = keyof typeof typeScale;
@@ -128,4 +152,10 @@ export type TextVariant = keyof typeof typeScale;
 export const motion = {
   pressScale: 0.97,
   pressDurationMs: 120,
+  holdMs: 650,
+  enterMs: 160,
+  successMs: 280,
+  sheetMs: 240,
+  progressMs: 180,
+  snapMs: 300,
 } as const;

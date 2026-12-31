@@ -3,6 +3,7 @@ import { useCallback, useState } from 'react';
 
 import { getDb } from '@/db/client';
 import { useProfileStore } from '@/features/profile/profileStore';
+import type { Routine } from '@/features/routines/types';
 import { getRoutine } from '@/features/routines/routineRepo';
 
 import { useActiveWorkoutStore } from './activeWorkoutStore';
@@ -25,7 +26,7 @@ export function useStartWorkout() {
   const [starting, setStarting] = useState(false);
 
   const start = useCallback(
-    async (routineId?: string) => {
+    async (routineId?: string, suggestion?: Routine) => {
       const store = useActiveWorkoutStore.getState();
       if (store.workout) {
         router.push('/workout/active');
@@ -33,7 +34,11 @@ export function useStartWorkout() {
       }
       setStarting(true);
       try {
-        const routine = routineId ? await getRoutine(getDb(), routineId) : null;
+        const routine = suggestion
+          ? { ...suggestion, id: null }
+          : routineId
+            ? await getRoutine(getDb(), routineId)
+            : null;
         if (routineId && !routine) {
           useActiveWorkoutStore.setState({
             saveError: 'This routine is no longer available. Choose another routine.',

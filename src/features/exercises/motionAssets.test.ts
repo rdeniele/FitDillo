@@ -1,18 +1,43 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { STARTER_EXERCISES } from './seed/starterExercises';
+import { formGuide } from './formGuides';
+import { videoLink } from './types';
 
-it('bundles a matching icon and MP4 guide for every starter exercise', () => {
+it('bundles a matching icon without illustrative video loops', () => {
   const manifest = readFileSync(resolve(__dirname, 'motionAssets.ts'), 'utf8');
+  expect(manifest).not.toContain('.mp4');
   for (const { id } of STARTER_EXERCISES) {
-    const entry = manifest.split('  ' + id + ': {')[1]?.split('},')[0] ?? '';
-    for (const ext of ['png', 'mp4']) {
-      const path = '../../../assets/exercises/' + id + '.' + ext;
-      expect(entry).toContain("require('" + path + "')");
-      const bytes = readFileSync(resolve(__dirname, path));
-      expect(ext === 'mp4' ? bytes.toString('ascii', 4, 8) : bytes.toString('ascii', 1, 4)).toBe(
-        ext === 'mp4' ? 'ftyp' : 'PNG',
-      );
-    }
+    const path = '../../../assets/exercises/' + id + '.png';
+    expect(manifest.split('  ' + id + ': {')[1]?.split('},')[0]).toContain(
+      "require('" + path + "')",
+    );
+    expect(readFileSync(resolve(__dirname, path)).toString('ascii', 1, 4)).toBe('PNG');
   }
+});
+it('only offers fixed publisher links for matched variants', () => {
+  const unmatched = [
+    'jump_rope',
+    'walking',
+    'running',
+    'cycling',
+    'stationary_bike',
+    'treadmill_run',
+  ];
+  for (const { id } of STARTER_EXERCISES) {
+    const guide = formGuide(id);
+    if (unmatched.includes(id)) {
+      expect(guide).toBeUndefined();
+      continue;
+    }
+    expect(videoLink.safeParse(guide?.url).success).toBe(true);
+    expect(guide?.url).toMatch(
+      /^https:\/\/(www\.puregym\.com|darebee\.com|www\.concept2\.com|www\.hingehealth\.com|www\.strengthlog\.com)\/[a-z0-9./-]+$/,
+    );
+  }
+  expect(formGuide('leg_extension')?.url).toContain('quad-exercises/leg-extensions/');
+  expect(formGuide('standing_leg_curl')?.url).toContain('hamstring-curl');
+  expect(formGuide('chin_up')?.kind).toBe('animation');
+  expect(formGuide('custom')).toBeUndefined();
+  expect(formGuide('constructor')).toBeUndefined();
 });

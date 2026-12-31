@@ -55,33 +55,39 @@ export async function saveEnvironment(
   input: Omit<TrainingEnvironment, 'id'>,
   id?: string,
 ): Promise<string> {
+  return db.transaction((tx) => writeEnvironment(tx, input, id));
+}
+export async function writeEnvironment(
+  tx: SqlExecutor,
+  input: Omit<TrainingEnvironment, 'id'>,
+  id?: string,
+) {
   const environmentId = id ?? newId();
   const now = Date.now();
   // A bodyweight-only place has no equipment by definition.
   const equipmentIds = input.kind === 'bodyweight' ? [] : [...new Set(input.equipmentIds)];
-  await db.transaction(async (tx) => {
-    await tx.run(
-      `INSERT INTO environments (id, name, kind, created_at, updated_at) VALUES (?, ?, ?, ?, ?)
+
+  await tx.run(
+    `INSERT INTO environments (id, name, kind, created_at, updated_at) VALUES (?, ?, ?, ?, ?)
        ON CONFLICT(id) DO UPDATE SET
          name = excluded.name, kind = excluded.kind, updated_at = excluded.updated_at`,
-      [environmentId, input.name.trim(), input.kind, now, now],
-    );
-    await tx.run('DELETE FROM environment_equipment WHERE environment_id = ?', [environmentId]);
-    await insertMany(
-      tx,
-      'environment_equipment',
-      ['environment_id', 'equipment_id'],
-      equipmentIds.map((equipmentId) => [environmentId, equipmentId]),
-    );
-    await insertMany(
-      tx,
-      'available_weights',
-      ['environment_id', 'equipment_id', 'kg'],
-      equipmentIds.flatMap((key) =>
-        [...new Set(input.weightsKg?.[key] ?? [])].map((kg) => [environmentId, key, kg]),
-      ),
-    );
-  });
+    [environmentId, input.name.trim(), input.kind, now, now],
+  );
+  await tx.run('DELETE FROM environment_equipment WHERE environment_id = ?', [environmentId]);
+  await insertMany(
+    tx,
+    'environment_equipment',
+    ['environment_id', 'equipment_id'],
+    equipmentIds.map((equipmentId) => [environmentId, equipmentId]),
+  );
+  await insertMany(
+    tx,
+    'available_weights',
+    ['environment_id', 'equipment_id', 'kg'],
+    equipmentIds.flatMap((key) =>
+      [...new Set(input.weightsKg?.[key] ?? [])].map((kg) => [environmentId, key, kg]),
+    ),
+  );
   return environmentId;
 }
 

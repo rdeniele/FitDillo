@@ -1,10 +1,42 @@
-# Workout MVP
+# FitDillo
+- [x] Align the FitDillo project name and description across the README, npm and Expo metadata.
+- [x] Local workout and check-in card previews, optional photo, statistic visibility, native share and save actions, schema 10 and v9 import.
+- [x] Move exercise suggestions to My Plan with review before routine save. Add date-range Progress graphs for training, primary muscles and logged nutrition.
+- [ ] Phone verification pending for camera and gallery cancellation, permissions, sharing and PNG framing in every format, workout finish and offline restart, routine drafts, graph taps, screen readers, large text and reduced motion. Builds and previews deferred for coding-only work.
+- [x] Separate the Today quick-action panel from the plus/close button and use padded icon rows.
+- [ ] Verify the panel at large text and in landscape with the workout mini-bar on a phone.
+- [ ] Next request. Add consistent metric, US customary and Imperial unit switching throughout the entire app. Apply preferences to every input, estimate, preset, default, target, recommendation, chart, history, summary and export across onboarding, profile, workouts, exercise guides, routines, equipment, nutrition, recipes, hydration, progress and check-ins. Cover volume (mL, L, fl oz, cups), length (mm, cm, m, inches, feet), distance, mass, food portions and other measured values. Label differing standards, convert existing values without changing stored amounts and remember preferences.
+- [x] Combine plan overview, customization and the training report. Keep direct links to progress and preserve draft options between sections.
+- [ ] Phone check for plan tabs, large labels, deep links and returning after editing a saved routine.
+- [x] Retire manual events and calendar routes, retain archives, generate Today from the accepted plan and local activity, and move fasting to Nutrition.
+- [x] Add touch presets, reusable disclosure, number wheel, day slider, snap-back sheets, scroll feedback, activity tiles and quick actions.
+- [ ] Test physical Android and iOS gestures, back dismissal, target edits, keyboard insets, screen reader navigation, reduced motion, daylight-saving boundaries, process recovery and frame pacing on a low-end device. Verify upgrade from an active daily reminder and keep a separate rest alert running.
+- [x] Optional illustrated fitness profile, local plan decisions, routines and conservative nutrition estimates.
+- [x] Nutrition Tracker targets, quick water, weekly progress and manual overrides. Embedded guides and active workout mini-bar with SQLite recovery.
+- [ ] On a phone test profile edits, unit switching, reacceptance after gear changes, manual target priority, water undo, tab changes during rest, force-stop recovery and video fullscreen, backgrounding and blocked embeds. Run the updated web smoke flow when previews resume.
+
+## Workout MVP
+- [x] Visual portion picker for meals and recipe ingredients, pack division, recipe servings, label parsing, saved portion counts and plural search.
+- [x] Barcode system scanner with inline rear camera fallback, torch, reset and manual entry. Animated session and nutrition charts, tappable Dillo, quantity previews.
+- [ ] Phone tests for near and far barcode focus, permission refusal, cancellation, torch, Android without Google Play services and low light. Verify quantity fractions, pack calculations, recipe splits, old logs, offline repeats, large text, screen readers, reduced motion and chart taps.
+- [x] Corrected Expo Go classifier asset resolution. Verified the Android bundle and compared both downloaded ZIP files to the source assets.
+- [x] Added hold-to-finish, set and meal feedback, progress meters, scroll feedback, reduced-motion handling and foreground-only timers.
+- [x] Replaced illustrative exercise loops with 73 public video pages and six animated demonstrations. Kept offline steps, custom links and muscle maps.
+- [ ] Check video playback, individual technique, equipment and variants with a qualified exercise professional. Find matching sources for walking, running, cycling, stationary bike, treadmill running and jump rope. Check failed links and offline instructions.
+- [ ] Test Expo Go on device with large text, screen reader, both themes, reduced motion, haptics off, interrupted holds, partially complete sessions, failed saves, rest after backgrounding, offline restart and no-data screens.
+- [x] FitDillo mascot, light and reverse signatures, stacked logo, monochrome mark, icons, splash, Today and visible branding.
+- [ ] Check FitDillo on a device after the next native build, including launcher masks, cold launch, reduced motion, Today at large font sizes and upgrades with existing records.
+- [x] First-use Food-101 classification implemented. TypeScript, targeted lint, nine nutrition tests and the standalone synthetic model check passed.
+- [ ] Test camera and gallery on first use with no examples, offline asset access, repeated scans, memory, cancellation, unsupported devices, manual corrections and regional dishes. Test hotdog search, household and hand measures and Log again. OpenNutriTracker's README informed multi-source lookup and repeat logging.
+- [ ] Check online name and barcode lookup on phone, retry after disconnection, and verify cached products in airplane mode.
+- [x] Source verification for migrations 006–009 and catalog v3. TypeScript passed, 330 Jest tests passed in 32 suites in band, formatting passed, and the final import-order warning was fixed and rechecked. Expo autolinking found nourish-pose. Android compilation and all device tests remain deferred.
+- [x] Catalog v3, recipe and food library, portion conversion, goals, history, check-ins, insights, local authentication, encrypted backups and experimental Android rep counting implemented in source.
+- [ ] Manual checks after upgrading to v9 on a disposable profile. Test retired reminder cancellation, overnight dates, saved recipes, personal photo matching, camera denial, comparison images, launch lock, wrong backup key, full restore and reset. Verify offline restart, large text, screen readers, dark and light themes and no-data flows.
+- [ ] Native Android only. Verify video import, cancellation, unsupported clips, count correction, empty-set selection and model packaging. Measure against manually counted clips before relying on suggestions.
 - [x] Catalog version 2 includes 81 starter exercises and numbered instructions. All 313 tests passed across 24 suites, along with TypeScript, formatting and exercise lint checks.
 - [ ] Verify the catalog refresh and guide playback on a phone. Review movement accuracy with a qualified professional.
 - [x] Optional progression targets for reps and weight with reps.
 - [ ] Verify Target on a phone with one dumbbell and pair totals, kg/lb conversion, manual edits, completion and offline restart.
-- [x] Offline workout calendar and Today shortcuts.
-- [ ] Check migration 005, weekly plans, starting and completing a planned routine, screen reader use and offline restart on a phone. Calendar browser smoke steps are written but unrun.
 - [x] Minimal workout layout, latest-session preview, exercise tabs and local weight display.
 - [ ] Verify the Workout tab on a narrow phone, including large text, weight-unit switching, notes, zoom and restoring a session. Rerun the updated browser smoke test when previews resume.
 - [x] Seven-day muscle activity map, snapshot migration and zoom tests in both themes.
@@ -17,6 +49,8 @@
 - [x] Development-only home gym and editable demo split. Confirm selections before saving.
 - [ ] Once builds resume, run the entire browser suite, inspect narrow screens, verify tab labels and chart values and test keyboard, large text and reduced motion.
 - [ ] Build current Android source and test cold launch, offline use, private storage, forced close and recovery on a connected device. Exercise routine reordering, long histories, failed writes and data deletion.
-- [ ] Review exercise text and source information. Validate the workout tracker personally before starting nutrition.
-- [ ] Add optional background rest notifications, detailed equipment weights and expanded routine options.
+- [ ] Review exercise text and source information. Validate the workout tracker personally before milestone sign-off.
+- [x] Add optional offline food logging with portions, daily totals and ingredient sources.
+- [ ] On a phone, check migration from v5, workout regression, Food opt-in, add/edit/remove, date navigation, hiding and restoring history after offline restart, both themes, screen reader, keyboard, empty and error states. Builds and device checks deferred during coding.
+- [ ] Verify background rest notifications and equipment weights. Expand routine options after personal feedback.
 - [x] Brand assets and launch screen implemented. TypeScript and three asset checks passed. Phone launch animation review pending.

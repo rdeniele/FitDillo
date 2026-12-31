@@ -1,8 +1,12 @@
+import {statsCheckins} from './010_stats_checkins';
 import type { Migration } from '../migrate';
 import { trainingFoundation } from './001_training_foundation';
 import { availableWeights } from './002_available_weights';
 import { workoutMuscles } from './004_workout_muscles';
 import { workoutPlans } from './005_workout_plans';
+import { foodLibrary } from './007_food';
+import { schedules } from './008_schedule';
+import { checkins } from './009_checkins';
 
 /**
  * Append-only. Never edit a migration that has shipped; add a new one instead.
@@ -19,4 +23,15 @@ export const migrations: readonly Migration[] = [
   },
   workoutMuscles,
   workoutPlans,
+  {
+    version: 6,
+    name: 'food_log',
+    sql: `CREATE TABLE food_log(
+    id TEXT PRIMARY KEY NOT NULL, day TEXT NOT NULL, snapshot TEXT NOT NULL
+  );
+  CREATE INDEX food_day ON food_log(day);`,
+  },
+  foodLibrary,
+  schedules,
+  checkins,statsCheckins,
 ];

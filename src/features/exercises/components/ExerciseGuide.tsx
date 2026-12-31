@@ -1,12 +1,13 @@
-import { useEvent } from 'expo';
-import { useVideoPlayer, VideoView } from 'expo-video';
+import { useReducedMotion } from 'react-native-reanimated';
+import { formGuide } from '../formGuides';
+import { customVideo, exerciseVideo } from '../videoSources';
+import { GuidePlayer } from './GuidePlayer';
 import { useState } from 'react';
-import { Image, Linking, Modal, View } from 'react-native';
+import { Image, Linking, Modal, Platform, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { AppText, Button, ErrorState, LoadingState, PressableScale, Screen } from '@/components/ui';
 import { BarbellIcon, PlayIcon } from '@/components/ui/icons';
-import { useTheme } from '@/design/theme';
 import { useExercise } from '../hooks';
 import { motionAssets } from '../motionAssets';
 import { videoLink, type Exercise } from '../types';
@@ -25,61 +26,49 @@ export function ExerciseIcon({ id, size = 46 }: { id?: string; size?: number }) 
   );
 }
 
-function Clip({ source }: { source: number }) {
-  const player = useVideoPlayer(source, (p) => {
-    p.loop = true;
-    p.muted = true;
-    p.play();
-  });
-  const { status } = useEvent(player, 'statusChange', { status: player.status });
-  if (status === 'error')
-    return <ErrorState message="Video unavailable. The written steps are below." />;
-  return (
-    <VideoView
-      player={player}
-      nativeControls
-      contentFit="contain"
-      surfaceType="textureView"
-      style={{
-        width: '100%',
-        maxWidth: 350,
-        aspectRatio: 1,
-        alignSelf: 'center',
-        backgroundColor: '#EAF3EB',
-      }}
-    />
-  );
-}
-
 export function ExerciseGuide({ exercise }: { exercise: Exercise }) {
   const steps = exercise.isCustom ? [] : exercise.instructions.trim().split(/\.\s+(?=[A-Z])/);
-  const [playing, play] = useState(false);
   const [failed, fail] = useState(false);
-  const { colors } = useTheme();
-  const clip = exercise.isCustom ? undefined : motionAssets[exercise.id]?.video;
-  const link = exercise.videoUrl;
+  const guide = exercise.isCustom ? undefined : formGuide(exercise.id);
+  const link = exercise.isCustom ? exercise.videoUrl : guide?.url;
   const valid = link && videoLink.safeParse(link).success;
+  const video = exercise.isCustom ? customVideo(link) : exerciseVideo(exercise.id);
+  const playable = video && !(Platform.OS === 'web' && video.type === 'publisher');
+  const title = guide?.kind === 'animation' ? 'View animated demo' : 'Watch form video';
   return (
     <>
-      {clip !== undefined && (
-        <>
-          {playing && <Clip source={clip} />}
-          <Button
-            label={playing ? 'Close video' : 'Watch video guide'}
-            onPress={() => play(!playing)}
-            testID="exercise-video"
-            icon={playing ? undefined : <PlayIcon size={20} weight="fill" color={colors.accent} />}
-          />
-          {playing && (
-            <AppText variant="caption" tone="muted">
-              Illustrated loop. Follow the written steps for details. Timing is illustrative.
+      {!exercise.isCustom && (
+        <AppText tone="muted" variant="caption">
+          Start with a comfortable range and light effort. Stop if you feel pain. Ask a qualified
+          trainer if you are unsure about your form.
+        </AppText>
+      )}
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        <ExerciseIcon id={exercise.iconId ?? exercise.id} size={80} />
+        <View style={{ flex: 1, gap: 4 }}>
+          <AppText variant="bodyStrong">
+            {guide?.publisher ?? (valid ? new URL(link).hostname : 'Form guide')}
+          </AppText>
+          <AppText tone="muted" variant="caption">
+            {video?.type === 'youtube'
+              ? 'YouTube · Internet required'
+              : valid
+                ? 'Internet required for demonstration'
+                : 'Offline instructions'}
+          </AppText>
+          {guide && exercise.id === 'bodyweight_good_morning' && (
+            <AppText tone="muted" variant="caption">
+              Hip hinge demo. Hand placement may differ.
             </AppText>
           )}
-        </>
-      )}
+        </View>
+      </View>
+      {video && playable && <GuidePlayer source={video} key={link} title={title} />}
       {valid && (
         <Button
-          label={'Open video on ' + new URL(link).hostname}
+          testID="exercise-source"
+          variant={playable ? 'ghost' : 'secondary'}
+          label={playable ? 'Open source in browser' : 'Open guide in browser'}
           onPress={() => {
             fail(false);
             void Linking.openURL(link).catch(() => fail(true));
@@ -87,7 +76,7 @@ export function ExerciseGuide({ exercise }: { exercise: Exercise }) {
         />
       )}
       {failed && (
-        <ErrorState message="Could not open the link. Check your connection or edit this exercise." />
+        <ErrorState message="Could not open this guide. Try again or use the written steps below." />
       )}
       {steps.length > 1 ? (
         <View style={{ gap: 12 }}>
@@ -126,9 +115,10 @@ export function ExerciseGuide({ exercise }: { exercise: Exercise }) {
 }
 
 function GuideSheet({ id, close }: { id: string; close: () => void }) {
+  const reduced = useReducedMotion();
   const { data, isPending, refetch } = useExercise(id);
   return (
-    <Modal visible onRequestClose={close} animationType="slide">
+    <Modal visible onRequestClose={close} animationType={reduced ? 'none' : 'slide'}>
       <SafeAreaProvider>
         <Screen title="Exercise guide" onBack={close} testID="exercise-guide">
           {isPending ? (
@@ -165,18 +155,20 @@ export function GuideButton({ id, name, iconId }: { id: string; name: string; ic
         style={{ width: 48, height: 48, alignItems: 'center', justifyContent: 'center' }}
       >
         <ExerciseIcon id={iconId ?? id} size={44} />
-        <View
-          style={{
-            position: 'absolute',
-            bottom: 0,
-            right: 0,
-            padding: 3,
-            backgroundColor: '#103D32',
-            borderRadius: 12,
-          }}
-        >
-          <PlayIcon weight="fill" size={12} color="#FFCB56" />
-        </View>
+        {formGuide(id) && (
+          <View
+            style={{
+              position: 'absolute',
+              bottom: 0,
+              right: 0,
+              padding: 3,
+              backgroundColor: '#103D32',
+              borderRadius: 12,
+            }}
+          >
+            <PlayIcon weight="fill" size={12} color="#FFCB56" />
+          </View>
+        )}
       </PressableScale>
       {open && <GuideSheet id={id} close={() => setOpen(false)} />}
     </>

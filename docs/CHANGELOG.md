@@ -1,4 +1,6 @@
 # Unreleased
+- Rebranded to FitDillo by ACQRON with Dillo the armadillo. Existing database and backup identifiers remain compatible.
+- Added optional Food and Schedule tabs, daily summaries, challenges, training suggestions, check-ins, local security controls and encrypted backup transfer. Added four exercise demonstrations and experimental Android video rep estimates.
 - Expanded the starter catalog to 81 exercises with three push-up variations, wall sits, jumping jacks, band pull-aparts, dumbbell shrugs and front raises, cable curls and bird dogs. Multi-sentence starter guides now show numbered steps.
 - Added an optional Target action for weight-and-reps and reps-only workouts. It explains a suggested first working set using local history, routine targets and gym inventory.
 - Added an offline workout calendar to Today and Workout. Tap a date to plan a routine once or weekly for four weeks, remove one occurrence or view a completed session. Today prioritizes active sessions and offers a shortcut to planned routines.

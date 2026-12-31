@@ -27,9 +27,7 @@ export const queryKeys = {
   routines: ['routines'] as const,
   routine: (id: string) => ['routines', 'detail', id] as const,
   workouts: ['workouts'] as const,
-  calendar: ['workouts', 'calendar'] as const,
   workoutHistory: ['workouts', 'history'] as const,
   workout: (id: string) => ['workouts', 'detail', id] as const,
-  workoutWeek: (weekStart: number) => ['workouts', 'calendar', 'week', weekStart] as const,
   workoutTotals: ['workouts', 'totals'] as const,
 };

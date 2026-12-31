@@ -2,38 +2,39 @@ import { StyleSheet, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
 import { useTheme } from '@/design/theme';
-import { fonts, spacing } from '@/design/tokens';
+import { brand, fonts, spacing } from '@/design/tokens';
 
 import { AppText } from '../ui/AppText';
 import artwork from './artwork.json';
 
-/**
- * The upper right stroke of the forward-leaning N opens into a single leaf.
- * Use the same silhouette at every size.
- * See docs/DESIGN_SYSTEM.md for the meaning of each part.
- */
-export const LOGO_MARK_PATH = artwork.mark;
+const palette: Record<string, string> = {
+  ink: brand.pine,
+  cream: '#F7F8F4',
+  green: brand.fern,
+  gold: brand.mango,
+};
+export const LOGO_MARK_MIN_SIZE = 26;
 
-/** Below this the counters of the N close up. */
-export const LOGO_MARK_MIN_SIZE = 20;
-
-export interface LogoMarkProps {
-  size?: number;
-  /** Defaults to the theme accent (fern on light, its tint on dark). */
-  color?: string;
+export function Dillo({ reverse = false }: { reverse?: boolean }) {
+  return (
+    <>
+      {reverse && (
+        <Path d={artwork.mark} stroke={palette.cream} strokeWidth={6} strokeLinejoin="round" />
+      )}
+      <Path d={artwork.mark} fill={brand.pine} />
+      {artwork.details.map(([role, d]) => (
+        <Path key={d} d={d} fill={palette[role!]} />
+      ))}
+    </>
+  );
 }
 
-/** Icon-only variation. */
-export function LogoMark({ size = 32, color }: LogoMarkProps) {
-  const { colors } = useTheme();
+export function LogoMark({ size = 32, reverse }: { size?: number; reverse?: boolean }) {
+  const theme = useTheme();
+  const span = Math.max(size, LOGO_MARK_MIN_SIZE);
   return (
-    <Svg
-      width={Math.max(size, LOGO_MARK_MIN_SIZE)}
-      height={Math.max(size, LOGO_MARK_MIN_SIZE)}
-      viewBox="0 0 100 100"
-      accessibilityLabel="NourishBase"
-    >
-      <Path fill={color ?? colors.accent} d={LOGO_MARK_PATH} />
+    <Svg width={span} height={span} viewBox="-4 -4 168 168" accessibilityLabel="FitDillo">
+      <Dillo reverse={reverse ?? theme.name === 'dark'} />
     </Svg>
   );
 }
@@ -42,32 +43,32 @@ export interface LogoProps {
   /** horizontal: mark beside the name. stacked: mark above the name. */
   layout?: 'horizontal' | 'stacked';
   size?: number;
-  /** One color for mark and name. Defaults to accent mark with default text. */
+  /** Optional text color. */
   color?: string;
 }
 
-/** Combination mark: the N with the NourishBase wordmark. */
+/** Combination mark: Dillo with the FitDillo wordmark. */
 export function Logo({ layout = 'horizontal', size = 28, color }: LogoProps) {
   const { colors } = useTheme();
   const stacked = layout === 'stacked';
   return (
     <View
-      style={[styles.lockup, stacked && styles.stacked, { gap: Math.round(size * 0.3) }]}
+      style={[styles.lockup, stacked && styles.stacked, { gap: Math.round(size * 0.23) }]}
       accessible
       accessibilityRole="image"
-      accessibilityLabel="NourishBase"
+      accessibilityLabel="FitDillo"
     >
-      <LogoMark size={stacked ? size * 1.6 : size} color={color} />
+      <LogoMark size={stacked ? size * 1.6 : size * 1.28} />
       <AppText
         style={{
           fontFamily: fonts.display,
-          fontSize: Math.round(size * 0.72),
-          lineHeight: Math.round(size * 0.95),
+          fontSize: Math.round(size * 0.8),
+          lineHeight: Math.round(size * 1.09),
           letterSpacing: -size * 0.02,
           color: color ?? colors.text,
         }}
       >
-        NourishBase
+        FitDillo
       </AppText>
     </View>
   );

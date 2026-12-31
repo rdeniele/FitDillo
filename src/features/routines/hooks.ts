@@ -12,11 +12,7 @@ import {
 } from './routineRepo';
 import type { Routine } from './types';
 
-const invalidate = () =>
-  Promise.all([
-    queryClient.invalidateQueries({ queryKey: queryKeys.routines }),
-    queryClient.invalidateQueries({ queryKey: queryKeys.calendar }),
-  ]);
+const invalidate = () => queryClient.invalidateQueries({ queryKey: queryKeys.routines });
 
 export function useRoutines() {
   return useQuery({ queryKey: queryKeys.routines, queryFn: () => listRoutines(getDb()) });

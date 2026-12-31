@@ -2,13 +2,23 @@ import type { ThemePreference } from '@/design/theme';
 import type { DistanceUnit, LengthUnit, WeightUnit } from '@/lib/units';
 
 export const GOALS = [
+  { id: 'gain', label: 'Weight gain' },
+  { id: 'lean', label: 'Lean physique' },
+  { id: 'lean_muscle', label: 'Lean muscular' },
+  { id: 'aesthetic', label: 'Aesthetic physique' },
+  { id: 'v_taper', label: 'V-taper' },
+  { id: 'bodybuilding', label: 'Bodybuilding' },
+  { id: 'bulk', label: 'Bulking' },
+  { id: 'powerlifting', label: 'Powerlifting' },
+  { id: 'performance', label: 'Athletic performance' },
+  { id: 'mobility', label: 'Mobility' },
   { id: 'muscle', label: 'Build muscle' },
   { id: 'strength', label: 'Gain strength' },
   { id: 'fat_loss', label: 'Lose fat' },
   { id: 'recomposition', label: 'Body recomposition' },
   { id: 'endurance', label: 'Improve endurance' },
   { id: 'maintenance', label: 'Maintain' },
-  { id: 'general_fitness', label: 'General fitness' },
+  { id: 'general_fitness', label: 'General health' },
 ] as const;
 export type GoalId = (typeof GOALS)[number]['id'];
 

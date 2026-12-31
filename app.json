@@ -1,6 +1,7 @@
 {
   "expo": {
-    "name": "NourishBase",
+    "name": "FitDillo",
+    "description": "FitDillo is an offline-first fitness app for planning workouts, tracking nutrition and hydration, and visualizing progress with charts and shareable summaries.",
     "slug": "nourishbase",
     "scheme": "nourishbase",
     "version": "0.1.0",
@@ -12,7 +13,6 @@
       "allowBackup": false,
       "blockedPermissions": [
         "android.permission.READ_EXTERNAL_STORAGE",
-        "android.permission.WRITE_EXTERNAL_STORAGE",
         "android.permission.SYSTEM_ALERT_WINDOW"
       ],
       "adaptiveIcon": {
@@ -32,6 +32,35 @@
     "plugins": [
       "expo-router",
       "expo-sqlite",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Take a meal, check-in or workout photo or scan a barcode.",
+          "recordAudioAndroid": false,
+          "microphonePermission": false
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Choose a meal or progress photo.",
+          "cameraPermission": "Take a meal or progress photo or scan a food barcode.",
+          "microphonePermission": false
+        }
+      ],
+      [
+        "expo-media-library",
+        {
+          "photosPermission": "Choose a meal, workout or check-in photo.",
+          "savePhotosPermission": "Save FitDillo cards to your gallery when you tap Save.",
+          "granularPermissions": []
+        }
+      ],
+      "expo-notifications",
+      [
+        "expo-local-authentication",
+        { "faceIDPermission": "Unlock FitDillo when you enable the launch lock." }
+      ],
       [
         "expo-splash-screen",
         {

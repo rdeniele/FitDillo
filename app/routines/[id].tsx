@@ -45,12 +45,14 @@ import { newId } from '@/lib/id';
 import { useGoBack } from '@/lib/navigation';
 
 export default function RoutineScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, addExercise } = useLocalSearchParams<{ id: string; addExercise?: string }>();
+  const { query: library } = useExercises();
+  const extra = library.data?.find((e) => e.id === addExercise && e.archivedAt === null);
   const goBack = useGoBack();
   const isNew = id === 'new';
   const existing = useRoutine(isNew ? undefined : id);
 
-  if (!isNew && existing.isPending) {
+  if ((!isNew && existing.isPending) || (addExercise && library.isPending)) {
     return (
       <Screen title="Routine" onBack={goBack}>
         <LoadingState />
@@ -64,11 +66,29 @@ export default function RoutineScreen() {
       </Screen>
     );
   }
+  if (addExercise && !extra)
+    return (
+      <Screen title="Routine" onBack={goBack}>
+        <ErrorState message="This exercise is unavailable. Choose another suggestion." />
+      </Screen>
+    );
   // Keyed so the draft starts from the loaded routine.
-  return <RoutineBuilder key={existing.data?.id ?? 'new'} existing={existing.data ?? null} />;
+  return (
+    <RoutineBuilder
+      extra={extra}
+      key={existing.data?.id ?? 'new'}
+      existing={existing.data ?? null}
+    />
+  );
 }
 
-function RoutineBuilder({ existing }: { existing: Routine | null }) {
+function RoutineBuilder({
+  existing,
+  extra,
+}: {
+  existing: Routine | null;
+  extra?: Parameters<typeof newRoutineExercise>[0];
+}) {
   const router = useRouter();
   const goBack = useGoBack();
   const { colors } = useTheme();
@@ -79,9 +99,18 @@ function RoutineBuilder({ existing }: { existing: Routine | null }) {
   const remove = useDeleteRoutine();
   const duplicate = useDuplicateRoutine();
 
-  const [routine, setRoutine] = useState<Routine>(
-    () => existing ?? { id: newId(), name: '', notes: '', environmentId: null, exercises: [] },
-  );
+  const [routine, setRoutine] = useState<Routine>(() => {
+    const draft: Routine = existing ?? {
+      id: newId(),
+      name: '',
+      notes: '',
+      environmentId: null,
+      exercises: [],
+    };
+    return extra && !draft.exercises.some((e) => e.exerciseId === extra.id)
+      ? { ...draft, exercises: [...draft.exercises, newRoutineExercise(extra)] }
+      : draft;
+  });
   const [pickerOpen, setPickerOpen] = useState(false);
   const [replacing, setReplacing] = useState<string | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -285,7 +314,7 @@ function RoutineBuilder({ existing }: { existing: Routine | null }) {
       <ConfirmDialog
         visible={confirmDelete}
         title={`Delete ${existing?.name ?? 'this routine'}?`}
-        message="This also removes its calendar plans. Workouts you already logged are kept."
+        message="Workouts you already logged are kept."
         confirmLabel="Delete"
         destructive
         onCancel={() => setConfirmDelete(false)}

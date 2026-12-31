@@ -1,3 +1,4 @@
+import { Disclosure } from '@/components/ui/Disclosure';
 import Constants from 'expo-constants';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
@@ -52,6 +53,8 @@ export default function ProfileScreen() {
   const environment = useActiveEnvironment();
   const totals = useWorkoutTotals();
   const defaultRest = useDefaultRestSeconds();
+  const foodKey = SETTING_KEYS.module('nutrition');
+  const food = useSettingsStore((s) => s.settings[foodKey] === 'on');
   const [restOpen, setRestOpen] = useState(false);
   const [saveFailed, setSaveFailed] = useState(false);
 
@@ -72,7 +75,7 @@ export default function ProfileScreen() {
 
       <View>
         <ListRow
-          title={profile.name || 'Your details'}
+          title={profile.name ? profile.name + ' · Fitness profile' : 'Fitness profile'}
           subtitle={describeProfile(profile)}
           onPress={() => router.push('/onboarding')}
           accessibilityLabel="Edit your details and goals"
@@ -85,34 +88,57 @@ export default function ProfileScreen() {
         />
       </View>
 
-      <SectionHeader title="Units" />
-      <SegmentedControl
-        label="Weight unit"
-        value={profile.weightUnit}
-        onChange={(weightUnit) => updateProfile({ weightUnit })}
-        options={[
-          { value: 'kg', label: 'Kilograms' },
-          { value: 'lb', label: 'Pounds' },
-        ]}
-      />
-      <SegmentedControl
-        label="Distance unit"
-        value={profile.distanceUnit}
-        onChange={(distanceUnit) => updateProfile({ distanceUnit })}
-        options={[
-          { value: 'km', label: 'Kilometres' },
-          { value: 'mi', label: 'Miles' },
-        ]}
-      />
-
-      <SectionHeader title="Workouts" />
       <ListRow
-        title="Default rest between sets"
-        subtitle={defaultRest === 0 ? 'Off' : formatSeconds(defaultRest)}
-        onPress={() => setRestOpen(true)}
-        testID="profile-rest"
+        title="My fitness plan"
+        testID="profile-plan"
+        subtitle="Workouts, nutrition and progress"
+        onPress={() => router.push('/fitness-plan')}
       />
+      <ListRow
+        title="Check-ins"
+        subtitle="Measurements and private photos"
+        onPress={() => router.push('/check-ins')}
+      />
+      <Disclosure label="Units and workout settings" menu>
+        <SegmentedControl
+          label="Weight unit"
+          value={profile.weightUnit}
+          onChange={(weightUnit) => updateProfile({ weightUnit })}
+          options={[
+            { value: 'kg', label: 'Kilograms' },
+            { value: 'lb', label: 'Pounds' },
+          ]}
+        />
+        <SegmentedControl
+          label="Distance unit"
+          value={profile.distanceUnit}
+          onChange={(distanceUnit) => updateProfile({ distanceUnit })}
+          options={[
+            { value: 'km', label: 'Kilometres' },
+            { value: 'mi', label: 'Miles' },
+          ]}
+        />
 
+        <ListRow
+          title="Default rest between sets"
+          subtitle={defaultRest === 0 ? 'Off' : formatSeconds(defaultRest)}
+          onPress={() => setRestOpen(true)}
+          testID="profile-rest"
+        />
+      </Disclosure>
+      <SectionHeader title="Nutrition Tracker" />
+      <SegmentedControl
+        label="Nutrition tab"
+        value={food ? 'on' : 'off'}
+        options={[
+          { label: 'Hidden', value: 'off' },
+          { label: 'Show Nutrition', value: 'on' },
+        ]}
+        onChange={(value) => save(useSettingsStore.getState().set(foodKey, value))}
+      />
+      <AppText variant="caption" tone="muted">
+        Hiding Nutrition keeps meal and water history on this device.
+      </AppText>
       <SectionHeader title="Appearance" />
       <SegmentedControl
         label="Theme"
@@ -122,16 +148,17 @@ export default function ProfileScreen() {
       />
 
       <SectionHeader title="Your data" />
+      <ListRow title="Privacy and backups" onPress={() => router.push('/privacy')} />
       <AppText tone="muted">
         {totals.data
           ? `${totals.data.workouts} workouts and ${totals.data.sets} sets logged. `
           : ''}
-        Everything is stored on this device only. Nothing is uploaded, and clearing the app&apos;s
-        data or uninstalling it removes your log.
+        Your diary stays on this device. Clearing the app&apos;s data or uninstalling it removes
+        your log.
       </AppText>
 
       <AppText variant="caption" tone="muted">
-        NourishBase by ACQRON · version {Constants.expoConfig?.version ?? '0.1.0'}
+        FitDillo by ACQRON · version {Constants.expoConfig?.version ?? '0.1.0'}
       </AppText>
 
       <ActionSheet
