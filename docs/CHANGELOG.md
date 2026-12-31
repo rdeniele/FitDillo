@@ -1,0 +1,15 @@
+# Unreleased
+- Added an optional Target action for weight-and-reps and reps-only workouts. It explains a suggested first working set using local history, routine targets and gym inventory.
+- Added an offline workout calendar to Today and Workout. Tap a date to plan a routine once or weekly for four weeks, remove one occurrence or view a completed session. Today prioritizes active sessions and offers a shortcut to planned routines.
+- Simplified the Workout tab and added a latest-session preview on Today. Added live volume, expandable muscle targeting, quick notes and per-exercise weight display units to active workouts. Exercise details now separate Summary, History and How to.
+- Added a seven-day muscle heatmap under Today. It counts completed working sets per muscle and shows time since the latest session. Eight main sets within 24 hours is a display threshold, with no medical interpretation.
+- Added illustrated exercise icons and looping video guides, front and back muscle diagrams with tap-to-zoom, and combined muscle maps for routine drafts and active workouts. Custom exercises support an icon, supporting muscles and an optional HTTPS guide link.
+- Added optional 1–10 effort ratings under set options. Clearing required values now reopens a checked set.
+- Added exercise duplication, in-place routine substitutions, editable session exercise notes and optional available weights per gym. Routine weight shortcuts preserve existing targets.
+- Added full-session retry for failed saves and retained the open session after failed discard.
+- Introduced ACQRON branding, Expo shell, three tabs, themes and local SQLite migrations.
+- Added optional setup, gyms, 71 starter movements, private custom exercises, search, favorites and reusable routines.
+- Added active session recovery, notes, rest controls, history, summaries and records.
+- Added development presets, paginated history and exercise charts. Grouped repeated blocks and corrected bests after deleting a prior record.
+- Increased navigation space for label readability and corrected the single-set count.
+- Implemented the leaf N, vector logo exports and reduced-motion-aware terraced sunrise launch for Expo 58.

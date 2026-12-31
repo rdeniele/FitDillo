@@ -1,0 +1,20 @@
+# Workout MVP
+- [x] Optional progression targets for reps and weight with reps. Source checks passed with 302 tests across 23 suites, TypeScript, ESLint and Prettier.
+- [ ] Verify Target on a phone with one dumbbell and pair totals, kg/lb conversion, manual edits, completion and offline restart.
+- [x] Offline workout calendar and Today shortcuts.
+- [ ] Check migration 005, weekly plans, starting and completing a planned routine, screen reader use and offline restart on a phone. Calendar browser smoke steps are written but unrun.
+- [x] Minimal workout layout, latest-session preview, exercise tabs and local weight display.
+- [ ] Verify the Workout tab on a narrow phone, including large text, weight-unit switching, notes, zoom and restoring a session. Rerun the updated browser smoke test when previews resume.
+- [x] Seven-day muscle activity map, snapshot migration and zoom tests in both themes.
+- [ ] Verify Today → Muscle activity on a phone after upgrading, completing and deleting workouts, and restarting offline.
+- [x] Added 71 exercise icons and clips, 17 muscle regions, individual zoom and combined muscle maps. Verified media decoding and Android Metro bundle contents.
+- [ ] On device, reload Expo Go and verify migration from existing data, guide playback, zoom and full-body controls, changing routine targets, missing muscle data, invalid links, both themes and accessibility. Offline restart remains pending on a standalone build.
+- [x] Project scaffold, source conventions, tokens, accessible UI primitives and offline migrations.
+- [x] Optional onboarding, equipment environments, library, favorites, custom exercises and editable routines.
+- [x] Active workouts, rest and pause, recovery, previous values, progress bars, records and paginated history.
+- [x] Development-only home gym and editable demo split. Confirm selections before saving.
+- [ ] Once builds resume, run the entire browser suite, inspect narrow screens, verify tab labels and chart values and test keyboard, large text and reduced motion.
+- [ ] Build current Android source and test cold launch, offline use, private storage, forced close and recovery on a connected device. Exercise routine reordering, long histories, failed writes and data deletion.
+- [ ] Review exercise text and source information. Validate the workout tracker personally before starting nutrition.
+- [ ] Add optional background rest notifications, detailed equipment weights and expanded routine options.
+- [x] Brand assets and launch screen implemented. TypeScript and three asset checks passed. Phone launch animation review pending.
