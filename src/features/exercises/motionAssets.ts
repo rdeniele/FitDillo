@@ -284,4 +284,44 @@ export const motionAssets: Record<string, { icon: number; video: number }> = {
     icon: require('../../../assets/exercises/hip_flexor_stretch.png'),
     video: require('../../../assets/exercises/hip_flexor_stretch.mp4'),
   },
+  wall_push_up: {
+    icon: require('../../../assets/exercises/wall_push_up.png'),
+    video: require('../../../assets/exercises/wall_push_up.mp4'),
+  },
+  incline_push_up: {
+    icon: require('../../../assets/exercises/incline_push_up.png'),
+    video: require('../../../assets/exercises/incline_push_up.mp4'),
+  },
+  knee_push_up: {
+    icon: require('../../../assets/exercises/knee_push_up.png'),
+    video: require('../../../assets/exercises/knee_push_up.mp4'),
+  },
+  wall_sit: {
+    icon: require('../../../assets/exercises/wall_sit.png'),
+    video: require('../../../assets/exercises/wall_sit.mp4'),
+  },
+  jumping_jack: {
+    icon: require('../../../assets/exercises/jumping_jack.png'),
+    video: require('../../../assets/exercises/jumping_jack.mp4'),
+  },
+  band_pull_apart: {
+    icon: require('../../../assets/exercises/band_pull_apart.png'),
+    video: require('../../../assets/exercises/band_pull_apart.mp4'),
+  },
+  dumbbell_shrug: {
+    icon: require('../../../assets/exercises/dumbbell_shrug.png'),
+    video: require('../../../assets/exercises/dumbbell_shrug.mp4'),
+  },
+  dumbbell_front_raise: {
+    icon: require('../../../assets/exercises/dumbbell_front_raise.png'),
+    video: require('../../../assets/exercises/dumbbell_front_raise.mp4'),
+  },
+  cable_curl: {
+    icon: require('../../../assets/exercises/cable_curl.png'),
+    video: require('../../../assets/exercises/cable_curl.mp4'),
+  },
+  bird_dog: {
+    icon: require('../../../assets/exercises/bird_dog.png'),
+    video: require('../../../assets/exercises/bird_dog.mp4'),
+  },
 };

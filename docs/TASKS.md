@@ -1,5 +1,7 @@
 # Workout MVP
-- [x] Optional progression targets for reps and weight with reps. Source checks passed with 302 tests across 23 suites, TypeScript, ESLint and Prettier.
+- [x] Catalog version 2 includes 81 starter exercises and numbered instructions. All 313 tests passed across 24 suites, along with TypeScript, formatting and exercise lint checks.
+- [ ] Verify the catalog refresh and guide playback on a phone. Review movement accuracy with a qualified professional.
+- [x] Optional progression targets for reps and weight with reps.
 - [ ] Verify Target on a phone with one dumbbell and pair totals, kg/lb conversion, manual edits, completion and offline restart.
 - [x] Offline workout calendar and Today shortcuts.
 - [ ] Check migration 005, weekly plans, starting and completing a planned routine, screen reader use and offline restart on a phone. Calendar browser smoke steps are written but unrun.

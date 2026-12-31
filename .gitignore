@@ -5,6 +5,7 @@ ios/
 dist/
 coverage/
 tmp/
+__pycache__/
 *.log
 .env*
 *.jks

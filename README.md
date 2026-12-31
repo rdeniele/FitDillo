@@ -20,6 +20,6 @@ Regenerate native projects for SDK 58 and check its Java and Android SDK require
 For browser QA use npm run start -- --localhost --port 8090 --max-workers 1 and run node tests/e2e/web-smoke.mjs in a second terminal. Set SMOKE_CHROMIUM to a local Chrome executable if needed. SQLite on web requires cross-origin isolation, provided by metro.config.js.
 
 ## First session
-Select Start workout on Today or create a routine under Train. Complete sets with the check button, adjust or skip rest, then finish. Past sessions appear under Train → History. Open an exercise to compare recent working sets.
+Select Start workout on Today or create a routine under Workout. Complete sets with the check button, adjust or skip rest, then finish. Past sessions appear under Today → History. Open Workout → Exercises to browse 81 starter movements. Each includes an illustration, a short video loop and written guidance. The guides have not been professionally reviewed.
 
 Development only, first-time setup offers a demo home gym. On a blank new routine select a demo split day, edit and save. No sample workout is logged automatically.

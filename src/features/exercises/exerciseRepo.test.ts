@@ -135,8 +135,15 @@ describe('seedReferenceData', () => {
       instructions: '',
     });
 
-    await setSetting(db, SETTING_KEYS.starterExercisesVersion, '0');
+    await db.run("DELETE FROM exercises WHERE id='bird_dog'");
+    await setSetting(db, SETTING_KEYS.starterExercisesVersion, '1');
     expect(await seedReferenceData(db)).toBe(true);
+    expect(await getExercise(db, 'bird_dog')).toMatchObject({
+      name: 'Bird dog',
+      isReviewed: false,
+      trackingType: 'reps_only',
+    });
+    expect(await seedReferenceData(db)).toBe(false);
 
     expect((await getExercise(db, 'push_up'))?.isFavorite).toBe(true);
     expect((await getExercise(db, customId))?.primaryMuscles).toEqual(['forearms']);

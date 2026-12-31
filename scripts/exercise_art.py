@@ -2,6 +2,7 @@
 import math
 import re
 import subprocess
+import sys
 from pathlib import Path
 import cv2 as cv
 import numpy as np
@@ -411,6 +412,82 @@ def frame(key, step):
             line((80,35),(92,31),INK,4)
         leg,arm=stride(phase)
         person(sh,hip,*leg,*arm,None,*stride(phase+math.pi))
+    elif key in ('wall_push_up','incline_push_up','knee_push_up'):
+        if key=='wall_push_up':
+            line((82,7),(82,90),BACK,3)
+            foot=(33,88)
+            sh=arc(foot,60,-74+17*t)
+            hip=mix(foot,sh,.61)
+            knee=mix(foot,hip,.5)
+            wrist=(79,32)
+        elif key=='incline_push_up':
+            bench((61,64),(91,64))
+            foot=(9,88)
+            sh=arc(foot,73,-48+18*t)
+            hip=mix(foot,sh,.60)
+            knee=mix(foot,hip,.5)
+            wrist=(71,60)
+        else:
+            foot=(10,84)
+            knee=(30,88)
+            sh=arc(knee,48,-41+27*t)
+            hip=mix(knee,sh,.43)
+            wrist=(66,88)
+        person(sh,hip,knee,foot,joint(sh,wrist,1),wrist)
+    elif key=='wall_sit':
+        line((25,6),(25,90),BACK,4)
+        sh=(35,37)
+        person(sh,(35,64),(60,64),(61,88),(50,37),(66,37))
+    elif key in ('jumping_jack','band_pull_apart','dumbbell_shrug'):
+        spread=22*t if key=='jumping_jack' else 0
+        hip=(50,53+spread*.19)
+        sh=(50,29+spread*.19)
+        lift=5*t if key=='dumbbell_shrug' else 0
+        line(hip,sh,SHIRT,15)
+        dot((50,sh[1]-12),6,INK)
+        for sign in (-1,1):
+            leg=(50+sign*4,hip[1])
+            foot=(50+sign*(6+spread),88)
+            limb(leg,mix(leg,foot,.5),foot,INK)
+            shoulder=(50+sign*10,sh[1]-lift)
+            line(sh,shoulder,SHIRT,9)
+            if key=='band_pull_apart':
+                hand=(50+sign*(10+29*t),32)
+                elbow=(50+sign*(12+13*t),36-3*t)
+            else:
+                angle=76-121*t if key=='jumping_jack' else 80
+                hand=arc(shoulder,30,angle if sign==1 else 180-angle)
+                elbow=mix(shoulder,hand,.5)
+            limb(shoulder,elbow,hand,INK)
+            if key=='dumbbell_shrug':
+                weight(hand,5)
+            else:
+                dot(hand,3,GOLD)
+        if key=='band_pull_apart':
+            line((100-hand[0],32),hand,GOLD,2)
+    elif key in ('dumbbell_front_raise','cable_curl'):
+        sh=(40,29)
+        if key=='cable_curl':
+            elbow=(42,45)
+            hand=arc(elbow,16,61-126*t)
+            line((86,10),(86,88),BACK,4)
+            line((76,86),(94,86),INK,4)
+            line(hand,(82,81),BACK,2)
+            weight((82,81),5)
+            line((hand[0]-4,hand[1]),(hand[0]+4,hand[1]),GOLD,4)
+        else:
+            hand=arc(sh,31,74-74*t)
+            elbow=joint(sh,hand,1,15.6)
+        person(sh,(40,52),(41,70),(40,88),elbow,hand)
+        if key=='dumbbell_front_raise':
+            weight(hand)
+    elif key=='bird_dog':
+        sh=(62,60)
+        hip=(36,60)
+        hand=arc(sh,28,90-90*t)
+        foot=arc(hip,27,125+55*t)
+        person(sh,hip,(36,88),(20,88),mix(sh,hand,.5),hand,
+               farleg=(joint(hip,foot,-1,13.5+4*(1-t)),foot),fararm=((62,74),(62,88)))
     elif key=='burpee':
         # Standing, crouch, extended plank, crouch and jump.
         poses=[
@@ -425,33 +502,37 @@ def frame(key, step):
         person(*mix(poses[k],poses[k+1],step*6-k))
     else:
         raise ValueError(key)
-    if key in ('dead_hang','hollow_hold','forearm_plank','side_plank','childs_pose','hip_flexor_stretch'):
+    if key in ('wall_sit','dead_hang','hollow_hold','forearm_plank','side_plank','childs_pose','hip_flexor_stretch'):
         # A quiet pulse distinguishes a steady hold from a frozen player.
         cv.circle(im,xy(sh),int((5+4*t)*S),GOLD,4,cv.LINE_AA)
     return im
 
 
 def export():
+    missing_only = '--missing' in sys.argv
+    preview = '--preview' in sys.argv
     OUT.mkdir(exist_ok=True, parents=True)
-    assert len(IDS)==71
+    assert IDS and len(IDS)==len(set(IDS))
     icons=[]
     entries=[]
     for key in IDS:
         poster=frame(key,.34 if key not in ('walking','running','treadmill_run') else 0)
         icons.append(cv.resize(poster,(110,110)))
-        cv.imwrite(str(OUT/(key+'.png')),cv.cvtColor(cv.resize(poster,(160,160),interpolation=cv.INTER_AREA),cv.COLOR_RGB2BGR))
+        if not preview and (not missing_only or not (OUT/(key+'.png')).exists()):
+            cv.imwrite(str(OUT/(key+'.png')),cv.cvtColor(cv.resize(poster,(160,160),interpolation=cv.INTER_AREA),cv.COLOR_RGB2BGR))
         entries.append(f"  {key}: {{\n    icon: require('../../../assets/exercises/{key}.png'),\n    video: require('../../../assets/exercises/{key}.mp4'),\n  }},")
-        if '--preview' in __import__('sys').argv:
+        if preview or (missing_only and (OUT/(key+'.mp4')).exists()):
             continue
         with subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s','400x400','-r','20','-i','-','-an','-threads','1','-c:v','libx264','-preset','veryfast','-crf','20','-pix_fmt','yuv420p','-movflags','+faststart',str(OUT/(key+'.mp4'))],stdin=subprocess.PIPE) as encoder:
             for i in range(72):
                 encoder.stdin.write(frame(key,i/72).tobytes())
         assert encoder.returncode==0
-    icons.append(np.full_like(icons[0],PAPER))
+    while len(icons)%9:
+        icons.append(np.full_like(icons[0],PAPER))
     sheet=np.vstack([np.hstack(icons[i:i+9]) for i in range(0,len(icons),9)])
     (ROOT/'tmp').mkdir(exist_ok=True)
     cv.imwrite(str(ROOT/'tmp/exercise-sheet.png'),cv.cvtColor(sheet,cv.COLOR_RGB2BGR))
-    if '--preview' not in __import__('sys').argv:
+    if not preview:
         (FEATURE/'motionAssets.ts').write_text('// Generated by scripts/exercise_art.py. Metro requires static paths.\nexport const motionAssets: Record<string, { icon: number; video: number }> = {\n'+'\n'.join(entries)+'\n};\n',encoding='utf8')
 
 

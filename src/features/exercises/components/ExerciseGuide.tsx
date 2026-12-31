@@ -52,6 +52,7 @@ function Clip({ source }: { source: number }) {
 }
 
 export function ExerciseGuide({ exercise }: { exercise: Exercise }) {
+  const steps = exercise.isCustom ? [] : exercise.instructions.trim().split(/\.\s+(?=[A-Z])/);
   const [playing, play] = useState(false);
   const [failed, fail] = useState(false);
   const { colors } = useTheme();
@@ -88,7 +89,27 @@ export function ExerciseGuide({ exercise }: { exercise: Exercise }) {
       {failed && (
         <ErrorState message="Could not open the link. Check your connection or edit this exercise." />
       )}
-      <AppText>{exercise.instructions || 'No instructions added.'}</AppText>
+      {steps.length > 1 ? (
+        <View style={{ gap: 12 }}>
+          {steps.map((step, index) => (
+            <View
+              key={index}
+              accessible
+              style={{ flexDirection: 'row', gap: 12, alignItems: 'flex-start' }}
+            >
+              <AppText variant="bodyStrong" tone="accent" tabular style={{ minWidth: 22 }}>
+                {index + 1}.
+              </AppText>
+              <AppText style={{ flex: 1 }}>
+                {step}
+                {index < steps.length - 1 ? '.' : ''}
+              </AppText>
+            </View>
+          ))}
+        </View>
+      ) : (
+        <AppText>{exercise.instructions || 'No instructions added.'}</AppText>
+      )}
       {exercise.isCustom && !valid && (
         <AppText tone="muted" variant="caption">
           Add a video link by editing this exercise in the library.

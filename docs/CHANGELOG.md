@@ -1,4 +1,5 @@
 # Unreleased
+- Expanded the starter catalog to 81 exercises with three push-up variations, wall sits, jumping jacks, band pull-aparts, dumbbell shrugs and front raises, cable curls and bird dogs. Multi-sentence starter guides now show numbered steps.
 - Added an optional Target action for weight-and-reps and reps-only workouts. It explains a suggested first working set using local history, routine targets and gym inventory.
 - Added an offline workout calendar to Today and Workout. Tap a date to plan a routine once or weekly for four weeks, remove one occurrence or view a completed session. Today prioritizes active sessions and offers a shortcut to planned routines.
 - Simplified the Workout tab and added a latest-session preview on Today. Added live volume, expandable muscle targeting, quick notes and per-exercise weight display units to active workouts. Exercise details now separate Summary, History and How to.
